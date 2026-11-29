@@ -319,6 +319,8 @@ nav .logo{display:none}
 .thgroup{margin:6px 0 2px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 
 .ln .lt{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.drow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.drow .dn{flex:1 1 140px;min-width:0}
 .iname{display:flex;align-items:center;gap:10px;min-width:0}
 .vb{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--muted);background:transparent;color:#fff;font-size:15px;font-weight:700;line-height:1;display:inline-grid;place-items:center;padding:0;cursor:pointer;transition:background .15s,border-color .15s}
 .vb.on{background:var(--ok);border-color:var(--ok)}
@@ -1919,9 +1921,9 @@ applyTheme(theme);
 
 /* ---------- Synchronisation (Firestore REST) ---------- */
 var FB={apiKey:'AIzaSyChZ61pgqlwjuy5Ajln5N0kBGBDco0hVYk',projectId:'courses-b1a08'};
-var SK='courses.sync.v1',sy={code:'',base:0,lm:0,msg:'',busy:false,applying:false,timer:null};
-try{var sv=JSON.parse(localStorage.getItem(SK)||'null');if(sv){sy.code=sv.code||'';sy.base=sv.base||0;sy.lm=sv.lm||0}}catch(e){}
-function syncSave(){try{localStorage.setItem(SK,JSON.stringify({code:sy.code,base:sy.base,lm:sy.lm}))}catch(e){}}
+var SK='courses.sync.v1',sy={code:'',base:0,lm:0,h:0,msg:'',busy:false,applying:false,timer:null};
+try{var sv=JSON.parse(localStorage.getItem(SK)||'null');if(sv){sy.code=sv.code||'';sy.base=sv.base||0;sy.lm=sv.lm||0;sy.h=sv.h||0}}catch(e){}
+function syncSave(){try{localStorage.setItem(SK,JSON.stringify({code:sy.code,base:sy.base,lm:sy.lm,h:sy.h}))}catch(e){}}
 function syUrl(){return 'https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/sync/'+encodeURIComponent(sy.code)}
 var NOSYNC={tab:1,cat:1,flt:1,q:1};
 function syncPayload(){
@@ -1929,17 +1931,19 @@ function syncPayload(){
   o.meals=state.meals.filter(function(m){return !m.seed||m.edited});
   return JSON.stringify(o);
 }
+function hsh(t){var h=5381;for(var i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0;return h}
 function syncDirty(){
   if(!sy.code||sy.applying) return;
+  if(hsh(syncPayload())===sy.h) return;
   sy.lm=Date.now();syncSave();
   clearTimeout(sy.timer);sy.timer=setTimeout(syncPush,1500);
 }
 function syncPush(){
   if(!sy.code) return Promise.resolve();
-  var ts=Date.now();
+  var ts=Date.now(),pl=syncPayload();
   return fetch(syUrl()+'?key='+FB.apiKey+'&updateMask.fieldPaths=data&updateMask.fieldPaths=ts',{method:'PATCH',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({fields:{data:{stringValue:syncPayload()},ts:{integerValue:String(ts)}}})})
-  .then(function(r){if(!r.ok) throw new Error('HTTP '+r.status);sy.base=ts;sy.lm=ts;syncSave();setMsg('Synchronisé à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))})
+    body:JSON.stringify({fields:{data:{stringValue:pl},ts:{integerValue:String(ts)}}})})
+  .then(function(r){if(!r.ok) throw new Error('HTTP '+r.status);sy.base=ts;sy.lm=ts;sy.h=hsh(pl);syncSave();setMsg('Synchronisé à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))})
   .catch(function(e){setMsg('Échec de l’envoi ('+e.message+')')});
 }
 function setMsg(m){sy.msg=m;var e=$('syMsg');if(e){e.textContent=m;e.className=/chec|impossible|court/i.test(m)?'err':(/^(Synchronis\u00e9|Mis|\u00c0 jour)/.test(m)?'okm':'')}}
@@ -1960,7 +1964,7 @@ function applyRemote(data){
     save();render();
   }finally{sy.applying=false}
 }
-function syncPull(){
+function syncPull(force){
   if(!sy.code||sy.busy) return Promise.resolve();
   sy.busy=true;
   return fetch(syUrl()+'?key='+FB.apiKey).then(function(r){
@@ -1968,7 +1972,7 @@ function syncPull(){
     if(!r.ok) throw new Error('HTTP '+r.status);
     return r.json().then(function(d){
       var f=d.fields||{},ts=Number((f.ts||{}).integerValue||0);
-      if(ts>sy.base&&ts>sy.lm){applyRemote((f.data||{}).stringValue||'{}');sy.base=ts;sy.lm=ts;syncSave();setMsg('Mis à jour depuis l’autre appareil')}
+      if(force===true||(ts>sy.base&&ts>sy.lm)){applyRemote((f.data||{}).stringValue||'{}');sy.base=ts;sy.lm=ts;sy.h=hsh(syncPayload());syncSave();setMsg('Mis à jour depuis l’autre appareil')}
       else if(sy.lm>sy.base){return syncPush()}
       else setMsg('À jour');
     });
@@ -1977,6 +1981,9 @@ function syncPull(){
 document.addEventListener('visibilitychange',function(){if(!document.hidden) syncPull()});
 function mealById(id){for(var i=0;i<state.meals.length;i++){if(state.meals[i].id===id) return state.meals[i]}return null}
 function init(){
+  sy.applying=true;try{initInner()}finally{sy.applying=false}
+}
+function initInner(){
   var saved=loadSaved();
   if(saved){Object.keys(saved).forEach(function(k){state[k]=saved[k]});}
   if(!Array.isArray(state.order)||state.order.length<RAYONS.length){RAYONS.forEach(function(r){if(state.order.indexOf(r)<0) state.order.push(r)});}
@@ -2150,11 +2157,10 @@ function renderMeals(m){
   var cats=['Tous'].concat(CATS.filter(function(c){return counts[c]}));
   var nsel=state.meals.filter(function(x){return state.sel[x.id]}).length,nchk=state.meals.filter(needsCheck).length;
   var flts=[['all','Tous',null],['sel','Sélectionnés',nsel],['chk','À vérifier',nchk]];
-  m.innerHTML='<div class="tools"><input type="search" id="q" placeholder="Rechercher un repas ou un ingrédient" value="'+esc(state.q)+'" aria-label="Rechercher">'+
+  m.innerHTML='<div class="btns" style="margin-bottom:12px"><button class="btn primary" data-act="new-meal">+ Ajouter un repas</button></div><div class="tools"><input type="search" id="q" placeholder="Rechercher un repas ou un ingrédient" value="'+esc(state.q)+'" aria-label="Rechercher">'+
    '<div class="chips" role="group" aria-label="Catégories">'+cats.map(function(c){return '<button class="chip" data-act="cat" data-c="'+esc(c)+'" aria-pressed="'+(state.cat===c)+'">'+(c==='Tous'?'Toutes':esc(c))+'<small>('+counts[c]+')</small></button>'}).join('')+'</div>'+
    '<div class="chips" role="group" aria-label="Filtre">'+flts.map(function(f){return '<button class="chip" data-act="flt" data-f="'+f[0]+'" aria-pressed="'+(state.flt===f[0])+'">'+f[1]+(f[2]!=null?'<small>('+f[2]+')</small>':'')+'</button>'}).join('')+'</div></div>'+
-   '<div id="mealList"></div>'+
-   '<div class="btns" style="margin-top:22px"><button class="btn" data-act="new-meal">Ajouter un repas</button></div>';
+   '<div id="mealList"></div>';
   renderMealList();
 }
 
@@ -2245,14 +2251,22 @@ function defFor(k,ing){
   var sd=STD[k];if(sd) return {q:sd[0],u:sd[1],own:false};
   return {q:Math.round(ing.q*2/(1)*100)/100,u:ing.u,own:false};
 }
-var defQ='';
+var defQ='',defAll=false;
 function defaultsCard(){
   var kn=knownIngs(),keys=Object.keys(kn).sort(function(a,b){return kn[a].n.localeCompare(kn[b].n,'fr')});
-  var f=norm(defQ),rows=keys.filter(function(k){return !f||k.indexOf(f)>=0}).slice(0,60).map(function(k){
+  var f=norm(defQ),all=keys.filter(function(k){return !f||k.indexOf(f)>=0}),show=(defAll||f)?all:all.slice(0,10);
+  var rows=show.map(function(k){
     var d=defFor(k,kn[k]);
-    return '<div class="irow" style="align-items:center"><span style="min-width:0;overflow-wrap:anywhere">'+esc(kn[k].n)+(d.own?' <span class="tag">perso</span>':'')+'</span><span class="cin"><input type="number" step="any" min="0" inputmode="decimal" data-dq="'+esc(k)+'" value="'+d.q+'" aria-label="Quantité par défaut de '+esc(kn[k].n)+'"><select data-du="'+esc(k)+'" aria-label="Unité">'+DEFUNITS.concat(DEFUNITS.indexOf(d.u)<0?[d.u]:[]).map(function(u){return '<option'+(u===d.u?' selected':'')+'>'+esc(u)+'</option>'}).join('')+'</select></span></div>'}).join('');
-  return '<section class="card"><h2>Quantités par défaut</h2><p>Quantité utilisée pour 2 personnes quand tu ajoutes un ingrédient sans la préciser. Quand tu la changes ici, elle est aussi appliquée à ce produit dans tous tes repas.</p><input type="search" id="defq" placeholder="Chercher un aliment (ex. fromage râpé)" value="'+esc(defQ)+'" autocomplete="off">'+
-   '<div id="deflist">'+(rows||'<p>Aucun aliment trouvé.</p>')+'</div>'+(keys.length>60&&!f?'<p>Les 60 premiers sont affichés : utilise la recherche.</p>':'')+'</section>';
+    return '<div class="drow"><input type="text" class="dn" data-dn="'+esc(k)+'" value="'+esc(kn[k].n)+'" aria-label="Nom">'+(d.own?'<span class="tag">perso</span>':'')+'<span class="cin"><input type="number" step="any" min="0" inputmode="decimal" data-dq="'+esc(k)+'" value="'+d.q+'" aria-label="Quantité par défaut de '+esc(kn[k].n)+'"><select data-du="'+esc(k)+'" aria-label="Unité">'+DEFUNITS.concat(DEFUNITS.indexOf(d.u)<0?[d.u]:[]).map(function(u){return '<option'+(u===d.u?' selected':'')+'>'+esc(u)+'</option>'}).join('')+'</select></span></div>'}).join('');
+  var more=(!f&&all.length>10)?'<button class="btn sm" data-act="def-all" style="width:100%;margin-top:8px">'+(defAll?'▲ Réduire':'▼ Afficher les '+(all.length-10)+' autres')+'</button>':'';
+  return '<section class="card"><h2>Ingrédients : nom et quantité par défaut</h2><p>Change le nom, la quantité (pour 2 personnes) et l’unité. Le changement est appliqué à cet ingrédient dans tous tes repas, et sert de valeur par défaut pour les prochains.</p><input type="search" id="defq" placeholder="Chercher un aliment (ex. fromage râpé)" value="'+esc(defQ)+'" autocomplete="off">'+
+   '<div id="deflist">'+(rows||'<p>Aucun aliment trouvé.</p>')+more+'</div></section>';
+}
+function renameIng(k,nn){
+  nn=(nn||'').trim();var nk=norm(nn);if(!nn||nk===k){return false}
+  state.meals.forEach(function(m){m.ings.forEach(function(i){if(norm(i.n)===k){i.n=nn;m.edited=true}})});
+  if(state.defs[k]){state.defs[nk]=state.defs[k];delete state.defs[k]}
+  return true;
 }
 function setDefault(k,q,u){
   var kn=knownIngs()[k];if(!kn||!(q>=0)) return;
@@ -2270,7 +2284,7 @@ function renderSettings(m){
   state.order.map(function(r,i){return '<div class="ord"><span>'+esc(r)+'</span><span class="btns"><button class="btn sm" data-act="rup" data-i="'+i+'" aria-label="Monter '+esc(r)+'"'+(i===0?' disabled':'')+'>▲</button><button class="btn sm" data-act="rdn" data-i="'+i+'" aria-label="Descendre '+esc(r)+'"'+(i===state.order.length-1?' disabled':'')+'>▼</button></span></div>'}).join('')+
   '<button class="btn sm" data-act="rreset">Remettre l\'ordre d\'origine</button></section>'+
   '<section class="card"><h2>Importer des repas</h2><p>Colle ici la réponse de ChatGPT (format REPAS / CATÉGORIE / INGRÉDIENTS). Les repas existants sont mis à jour, sauf ceux que tu as modifiés ici.</p><textarea id="imp" placeholder="REPAS : …"></textarea><div class="btns"><button class="btn primary" data-act="import">Importer</button></div></section>'+
-  '<section class="card"><h2>Synchronisation</h2><p><b>'+state.meals.length+' repas</b> sur cet appareil.</p><p>Entre le même code sur ton PC et ton téléphone : tes repas, ta sélection et ta liste se mettent à jour sur les deux. Choisis un code long et personnel.</p><label class="fld">Code de synchro<input type="text" id="syncCode" autocapitalize="off" autocomplete="off" spellcheck="false" value="'+esc(sy.code)+'" placeholder="ex. mon-code-long-12345"></label><div class="btns" style="margin-top:10px"><button class="btn primary" data-act="sync-on">'+(sy.code?'Enregistrer le code':'Activer')+'</button>'+(sy.code?'<button class="btn" data-act="sync-now">Synchroniser maintenant</button><button class="btn" data-act="sync-undo">Annuler la dernière synchro</button><button class="btn" data-act="sync-off">Désactiver</button>':'')+'</div><p id="syMsg" style="margin-top:8px">'+esc(sy.msg)+'</p></section>'+
+  '<section class="card"><h2>Synchronisation</h2><p><b>'+state.meals.length+' repas</b> sur cet appareil.</p><p>Entre le même code sur ton PC et ton téléphone : tes repas, ta sélection et ta liste se mettent à jour sur les deux. Choisis un code long et personnel.</p><label class="fld">Code de synchro<input type="text" id="syncCode" autocapitalize="off" autocomplete="off" spellcheck="false" value="'+esc(sy.code)+'" placeholder="ex. mon-code-long-12345"></label><div class="btns" style="margin-top:10px"><button class="btn primary" data-act="sync-on">'+(sy.code?'Enregistrer le code':'Activer')+'</button>'+(sy.code?'<button class="btn" data-act="sync-now">Synchroniser maintenant</button><button class="btn" data-act="sync-undo">Annuler la dernière synchro</button><button class="btn" data-act="sync-send">Envoyer cet appareil vers l’autre</button><button class="btn" data-act="sync-get">Récupérer depuis l’autre appareil</button><button class="btn" data-act="sync-off">Désactiver</button>':'')+'</div><p id="syMsg" style="margin-top:8px">'+esc(sy.msg)+'</p></section>'+
   '<section class="card kb"><h2>Raccourcis clavier</h2><p><b>1</b> Repas · <b>2</b> Liste · <b>3</b> Réglages · <b>/</b> Rechercher un repas · <b>Échap</b> Fermer</p></section>'+
   '<section class="card"><h2>Sauvegarde</h2><p>Tout est enregistré sur cet appareil. Copie la sauvegarde pour la garder ou la passer d\'un appareil à l\'autre.</p><div class="btns"><button class="btn" data-act="backup">Copier la sauvegarde</button><button class="btn" data-act="restore-open">Restaurer</button></div></section>'+
   (state.deleted.length?'<section class="card"><h2>Repas supprimés</h2><p>'+state.deleted.length+' repas supprimé'+(state.deleted.length>1?'s':'')+'. Tu peux les remettre dans l\'appli.</p><div class="btns"><button class="btn" data-act="undelete">Restaurer les repas supprimés</button></div></section>':'')+
@@ -2436,11 +2450,14 @@ document.addEventListener('click',function(ev){
   if(a==='sync-on'){var c=($('syncCode').value||'').trim();if(c.length<8){setMsg('Code trop court (8 caractères minimum)');return}sy.code=c;sy.base=0;sy.lm=0;syncSave();setMsg('Synchronisation…');syncPull().then(function(){render()});return}
   if(a==='sync-now'){setMsg('Synchronisation…');syncPull();return}
   if(a==='sync-undo'){try{var pv=localStorage.getItem('courses.prev');if(!pv){toast('Rien à annuler');return}var po=JSON.parse(pv);Object.keys(state).forEach(function(k){delete state[k]});Object.keys(po).forEach(function(k){state[k]=po[k]});sy.lm=Date.now();save();location.reload()}catch(e){toast('Impossible d\'annuler')}return}
+  if(a==='sync-send'){twoStep(t,'ssend','Confirmer : écraser l\'autre appareil',function(){setMsg('Envoi…');sy.h=0;syncPush().then(function(){render()})});return}
+  if(a==='sync-get'){twoStep(t,'sget','Confirmer : écraser cet appareil',function(){setMsg('Récupération…');syncPull(true).then(function(){render()})});return}
   if(a==='sync-off'){sy.code='';syncSave();setMsg('');render();return}
   if(a==='theme'){applyTheme(t.dataset.th);render();return}
   if(a==='x-add'){var xq=parseFloat(String($('x_q').value).replace(',','.'));if(!xAdd($('x_name').value,xq,$('x_u').value,$('x_r').value,$('x_s').value)){toast('Écris le nom du produit.');return}xOpen=true;save();render();toast('Ajouté à la liste');return}
   if(a==='x-quick'){var kx=xKnown()[t.dataset.n];if(kx){xAdd(kx.n,1,kx.u,kx.r,kx.s);xOpen=true;save();render();toast(kx.n+' ajouté')}return}
   if(a==='x-del'){state.extras=(state.extras||[]).filter(function(e){return e.id!==t.dataset.x});save();closeSheet();render();return}
+  if(a==='def-all'){defAll=!defAll;render();return}
   if(a==='plan'){openPlan();return}
   if(a==='pl-up'||a==='pl-dn'){var i=Number(t.dataset.i),j=a==='pl-up'?i-1:i+1,pl=state.plan;if(pl[j]==null) return;var tmp=pl[i];pl[i]=pl[j];pl[j]=tmp;save();openPlan(true);return}
   if(a==='pl-png'){makePng();return}
@@ -2542,9 +2559,10 @@ document.addEventListener('input',function(ev){
 });
 document.addEventListener('change',function(ev){
   var t=ev.target;
+  if(t.dataset&&t.dataset.dn!=null){if(renameIng(t.dataset.dn,t.value)){save();render();toast('Nom changé dans tous les repas')}return}
   if(t.dataset&&(t.dataset.dq!=null||t.dataset.du!=null)){
-    var dk=t.dataset.dq!=null?t.dataset.dq:t.dataset.du,row=t.closest('.irow'),dqv=parseFloat(String(row.querySelector('[data-dq]').value).replace(',','.'));
-    if(dqv>=0){setDefault(dk,dqv,row.querySelector('[data-du]').value);var tg=row.querySelector('.tag');if(!tg){var sp=row.firstElementChild;sp.insertAdjacentHTML('beforeend',' <span class="tag">perso</span>')}}
+    var dk=t.dataset.dq!=null?t.dataset.dq:t.dataset.du,row=t.closest('.drow'),dqv=parseFloat(String(row.querySelector('[data-dq]').value).replace(',','.'));
+    if(dqv>=0){setDefault(dk,dqv,row.querySelector('[data-du]').value);var tg=row.querySelector('.tag');if(!tg){row.querySelector('.dn').insertAdjacentHTML('afterend','<span class="tag">perso</span>')}}
     return;
   }
   if(t.id==='a_name'&&sheetCtx&&sheetCtx.type==='meal'){
