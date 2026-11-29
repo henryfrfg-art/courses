@@ -321,6 +321,27 @@ nav .logo{display:none}
 .ln .lt{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .drow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .drow .dn{flex:1 1 140px;min-width:0}
+.nrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.nrl{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 150px}
+.nrl select{font-size:12.5px;color:var(--muted);height:30px;padding:0 6px}
+#sheetIn .nsec{display:flex;flex-direction:column;gap:8px;margin:0 0 22px}
+#sheetIn .nsec.nline{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+#sheetIn .nlab{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+#sheetIn .nhint{margin:0;font-size:13px;color:var(--muted);line-height:1.4}
+#sheetIn .ning{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:var(--surface-solid,transparent)}
+#sheetIn .ning-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#sheetIn .ning-h b{font-size:16px;overflow-wrap:anywhere}
+#sheetIn .ning-x{border:0;background:transparent;color:var(--muted);font-size:18px;width:36px;height:36px;border-radius:10px;cursor:pointer}
+#sheetIn .ning-f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#sheetIn .ning-f label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+#sheetIn .ning-f label.wide{grid-column:1/-1}
+#sheetIn .ning-f input,#sheetIn .ning-f select{width:100%;min-width:0}
+#sheetIn .nadd{border-top:1px solid var(--line);padding-top:20px}
+#sheetIn .nfoot{margin-top:8px}
+#sheetIn .nlink{margin-top:14px;align-self:flex-start;opacity:.8}
+.mealtop{margin:20px 0 22px}
+.mealtop .btn{width:100%;justify-content:center}
+.catsel{width:100%;height:48px;font-size:15px;font-weight:600}
 .iname{display:flex;align-items:center;gap:10px;min-width:0}
 .vb{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--muted);background:transparent;color:#fff;font-size:15px;font-weight:700;line-height:1;display:inline-grid;place-items:center;padding:0;cursor:pointer;transition:background .15s,border-color .15s}
 .vb.on{background:var(--ok);border-color:var(--ok)}
@@ -2157,8 +2178,8 @@ function renderMeals(m){
   var cats=['Tous'].concat(CATS.filter(function(c){return counts[c]}));
   var nsel=state.meals.filter(function(x){return state.sel[x.id]}).length,nchk=state.meals.filter(needsCheck).length;
   var flts=[['all','Tous',null],['sel','Sélectionnés',nsel],['chk','À vérifier',nchk]];
-  m.innerHTML='<div class="btns" style="margin-bottom:12px"><button class="btn primary" data-act="new-meal">+ Ajouter un repas</button></div><div class="tools"><input type="search" id="q" placeholder="Rechercher un repas ou un ingrédient" value="'+esc(state.q)+'" aria-label="Rechercher">'+
-   '<div class="chips" role="group" aria-label="Catégories">'+cats.map(function(c){return '<button class="chip" data-act="cat" data-c="'+esc(c)+'" aria-pressed="'+(state.cat===c)+'">'+(c==='Tous'?'Toutes':esc(c))+'<small>('+counts[c]+')</small></button>'}).join('')+'</div>'+
+  m.innerHTML='<div class="mealtop"><button class="btn" data-act="new-meal">+ Ajouter un nouveau repas</button></div><div class="tools"><input type="search" id="q" placeholder="Rechercher un repas ou un ingrédient" value="'+esc(state.q)+'" aria-label="Rechercher">'+
+   '<select id="catSel" class="catsel" aria-label="Catégorie">'+cats.map(function(c){return '<option value="'+esc(c)+'"'+(state.cat===c?' selected':'')+'>'+(c==='Tous'?'Toutes les catégories':esc(c))+' ('+counts[c]+')</option>'}).join('')+'</select>'+
    '<div class="chips" role="group" aria-label="Filtre">'+flts.map(function(f){return '<button class="chip" data-act="flt" data-f="'+f[0]+'" aria-pressed="'+(state.flt===f[0])+'">'+f[1]+(f[2]!=null?'<small>('+f[2]+')</small>':'')+'</button>'}).join('')+'</div></div>'+
    '<div id="mealList"></div>';
   renderMealList();
@@ -2274,6 +2295,52 @@ function setDefault(k,q,u){
   var n=0;
   state.meals.forEach(function(m){m.ings.forEach(function(i){if(norm(i.n)===k){i.q=Math.round(q*(m.base||2)/2*100)/100;i.u=u;i.e=false;m.edited=true;n++}})});
   save();toast('Mis à jour dans '+n+' repas');
+}
+
+/* ---------- Nouveau repas : formulaire guidé ---------- */
+function knownFull(k){
+  for(var i=0;i<state.meals.length;i++){var m=state.meals[i];for(var j=0;j<m.ings.length;j++){var g=m.ings[j];if(norm(g.n)===k) return {n:g.n,q:Math.round(g.q*2/(m.base||2)*100)/100,u:g.u,r:g.r,s:g.s}}}
+  return null;
+}
+function draftIng(name){
+  var ing=parseIng(name+' |  |  |  | '); if(!ing) return null;
+  var k=norm(ing.n),hasDef=(state.defs&&state.defs[k])||STD[k],kf=knownFull(k);
+  if(kf){ing.r=kf.r;ing.s=kf.s;if(!hasDef){ing.q=kf.q;ing.u=kf.u}}
+  ing.e=false;
+  return ing;
+}
+function openNewMeal(){
+  sheetCtx={type:'new',draft:{name:'',cat:(state.cat!=='Tous'&&CATS.indexOf(state.cat)>=0)?state.cat:CATS[2],base:2,ings:[]}};
+  drawNew();
+}
+function drawNew(focusId){
+  var d=sheetCtx.draft,kn=knownIngs();
+  var names=Object.keys(kn).map(function(k){return kn[k].n}).sort(function(a,b){return a.localeCompare(b,'fr')});
+  var opt=function(arr,sel){return arr.map(function(x){return '<option'+(x===sel?' selected':'')+'>'+esc(x)+'</option>'}).join('')};
+  var rows=d.ings.map(function(i,ix){
+    return '<div class="ning"><div class="ning-h"><b>'+esc(i.n)+'</b><button class="ning-x" data-act="nm-del" data-i="'+ix+'" aria-label="Retirer '+esc(i.n)+'">✕</button></div>'+
+     '<div class="ning-f"><label>Quantité<input type="number" step="any" min="0" inputmode="decimal" data-nq="'+ix+'" value="'+i.q+'"></label>'+
+     '<label>Unité<select data-nu="'+ix+'">'+opt(DEFUNITS.concat(DEFUNITS.indexOf(i.u)<0?[i.u]:[]),i.u)+'</select></label>'+
+     '<label class="wide">Rayon<select data-nr="'+ix+'">'+opt(RAYONS,i.r)+'</select></label></div></div>';
+  }).join('');
+  openSheet('<h2>Nouveau repas</h2>'+
+   '<div class="nsec"><label class="nlab" for="nm_title">Nom du repas</label><input type="text" id="nm_title" placeholder="ex. Pâtes carbonara" autocomplete="off" value="'+esc(d.name)+'"></div>'+
+   '<div class="nsec"><label class="nlab" for="nm_cat">Catégorie</label><select id="nm_cat">'+opt(CATS,d.cat)+'</select></div>'+
+   '<div class="nsec nline"><span class="nlab" style="margin:0">Nombre de personnes</span><span class="stepper"><button data-act="nm-pers" data-d="-1" aria-label="Une de moins">−</button><span>'+d.base+'</span><button data-act="nm-pers" data-d="1" aria-label="Une de plus">+</button></span></div>'+
+   '<div class="nsec"><span class="nlab">Ingrédients'+(d.ings.length?' ('+d.ings.length+')':'')+'</span>'+(rows||'<p class="nhint">Aucun ingrédient pour l\'instant.</p>')+'</div>'+
+   '<div class="nsec nadd"><label class="nlab" for="nm_ing">Ajouter un ingrédient</label><input type="text" id="nm_ing" list="nmnames" placeholder="ex. Pâtes" autocomplete="off" enterkeyhint="done"><datalist id="nmnames">'+names.map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist><p class="nhint">Le rayon et la quantité habituelle se remplissent tout seuls. Tu peux les modifier ensuite.</p><button class="btn" data-act="nm-add" style="width:100%">+ Ajouter l\'ingrédient</button></div>'+
+   '<div class="btns nfoot"><button class="btn primary" data-act="nm-save">Enregistrer le repas</button><button class="btn" data-act="close">Annuler</button></div>'+
+   '<button class="btn sm nlink" data-act="edit-text-new">Mode texte (avancé)</button>',true);
+  if(focusId){var e=$(focusId);if(e) e.focus()}
+}
+function nmSyncTitle(){var e=$('nm_title');if(e&&sheetCtx&&sheetCtx.draft) sheetCtx.draft.name=e.value}
+function nmAdd(){
+  nmSyncTitle();var d=sheetCtx.draft,v=($('nm_ing').value||'').trim();
+  if(!v){toast('Écris le nom de l\'ingrédient.');return}
+  var ing=draftIng(v);if(!ing){toast('Cet ingrédient est déjà à la maison (PST).');return}
+  if(d.ings.some(function(x){return norm(x.n)===norm(ing.n)})){toast(ing.n+' est déjà dans le repas.');return}
+  var f=d.base/2;ing.q=Math.round(ing.q*f*100)/100;
+  d.ings.push(ing);drawNew('nm_ing');
 }
 function renderSettings(m){
   m.innerHTML=themeCard()+
@@ -2485,7 +2552,20 @@ document.addEventListener('click',function(ev){
     am.ings.push(ing);am.edited=true;save();render();openMeal(id,true);toast(ing.n+' ajouté');return;
   }
   if(a==='close'){closeSheet();return}
-  if(a==='new-meal'){openEditor(null);return}
+  if(a==='new-meal'){openNewMeal();return}
+  if(a==='edit-text-new'){openEditor(null);return}
+  if(a==='nm-cat'){nmSyncTitle();sheetCtx.draft.cat=t.dataset.c;drawNew();return}
+  if(a==='nm-pers'){nmSyncTitle();var dd=sheetCtx.draft,nb=Math.max(1,Math.min(20,dd.base+Number(t.dataset.d)));dd.ings.forEach(function(i){i.q=Math.round(i.q*nb/dd.base*100)/100});dd.base=nb;drawNew();return}
+  if(a==='nm-add'){nmAdd();return}
+  if(a==='nm-del'){nmSyncTitle();sheetCtx.draft.ings.splice(Number(t.dataset.i),1);drawNew();return}
+  if(a==='nm-save'){
+    nmSyncTitle();var sd=sheetCtx.draft;
+    if(!sd.name.trim()){toast('Donne un nom au repas.');return}
+    if(!sd.ings.length){toast('Ajoute au moins un ingrédient.');return}
+    var nm2={id:slug(sd.name),name:sd.name.trim(),cat:sd.cat,base:sd.base,note:'',ings:sd.ings.map(function(i){i.e=false;return i}),edited:true};
+    var b0=nm2.id,n0=2;while(mealById(nm2.id)){nm2.id=b0+'-'+n0++}
+    state.meals.push(nm2);save();closeSheet();render();toast('Repas ajouté');return;
+  }
   if(a==='edit-meal'){openEditor(id);return}
   if(a==='save-meal'){
     var parsed=parseMeals($('edtxt').value);
@@ -2559,6 +2639,14 @@ document.addEventListener('input',function(ev){
 });
 document.addEventListener('change',function(ev){
   var t=ev.target;
+  if(t.id==='catSel'){state.cat=t.value;save();render();return}
+  if(t.id==='nm_cat'&&sheetCtx&&sheetCtx.type==='new'){sheetCtx.draft.cat=t.value;return}
+  if(sheetCtx&&sheetCtx.type==='new'&&t.dataset){
+    var dr=sheetCtx.draft;
+    if(t.dataset.nq!=null){var qv=parseFloat(String(t.value).replace(',','.'));if(qv>=0) dr.ings[+t.dataset.nq].q=qv;return}
+    if(t.dataset.nu!=null){dr.ings[+t.dataset.nu].u=t.value;return}
+    if(t.dataset.nr!=null){dr.ings[+t.dataset.nr].r=t.value;return}
+  }
   if(t.dataset&&t.dataset.dn!=null){if(renameIng(t.dataset.dn,t.value)){save();render();toast('Nom changé dans tous les repas')}return}
   if(t.dataset&&(t.dataset.dq!=null||t.dataset.du!=null)){
     var dk=t.dataset.dq!=null?t.dataset.dq:t.dataset.du,row=t.closest('.drow'),dqv=parseFloat(String(row.querySelector('[data-dq]').value).replace(',','.'));
@@ -2612,6 +2700,7 @@ document.addEventListener('change',function(ev){
   }
 });
 document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target&&e.target.id==='nm_ing'){e.preventDefault();nmAdd();return}
   if(e.key==='Escape'){closeSheet();return}
   var tg=e.target&&e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg||'')||e.ctrlKey||e.metaKey||e.altKey||$('sheet').classList.contains('on')) return;
   var tabs={'1':'meals','2':'list','3':'set'};
@@ -2636,6 +2725,7 @@ document.addEventListener('keydown',function(e){
 })();
 window.__app={GPT:GPT,state:state,buildList:buildList,parseMeals:parseMeals,listText:listText,serialize:serialize};
 init();render();syncPull();
+setInterval(function(){if(!document.hidden) syncPull()},60000);
 try{if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0) navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 })();
 </script>
