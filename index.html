@@ -2081,6 +2081,14 @@ function initInner(){
     if(k==='spaghettis'&&g.u==='g') g.pk=1000})});
     if(state.bagCfg.echalotes&&state.bagCfg.echalotes.min===5) state.bagCfg.echalotes={min:1,size:0}}
   var allFix=(state.fixv||0)<5;state.meals.forEach(function(m){if(!allFix&&m.edited) return;m.ings.forEach(function(g){var f=CATFIX[norm(aliasName(g.n))];if(f){g.r=f[0];g.s=f[1]}})});state.fixv=5;
+  if((state.fixv6||0)<1){
+    state.meals.forEach(function(m){m.ings.forEach(function(g){var k=norm(g.n);
+      if(k==='pate a pizza'&&g.u==='g'){g.n='Pâtes';m.edited=true}
+      var df=state.defs&&state.defs[norm(g.n)];
+      if(df&&df.u&&df.u!==g.u&&df.u!=='g'&&df.u!=='ml'||(df&&df.u&&df.u!==g.u&&(g.u==='g'||g.u==='ml'))){g.q=Math.round(df.q*(m.base||2)/2*100)/100;g.u=df.u;g.pk=0;g.e=false;m.edited=true}
+    })});
+    if(!state.defs.pates) state.defs.pates={q:200,u:'g'};
+    state.fixv6=1}
   save();
 }
 
@@ -2125,12 +2133,19 @@ function finish(l){
   else if(l.pk&&(l.u==='g'||l.u==='ml')){l.adj=state.adj[l.key]||0;l.packs=Math.max(1,Math.ceil(t/l.pk)+l.adj);l.text=l.name+' x'+l.packs;l.pq=l.packs;l.pu="l'unité";}
   else if(l.u==='pièce'&&PIECEPACK[norm(l.name)]){l.adj=state.adj[l.key]||0;var pp0=PIECEPACK[norm(l.name)],npp=Math.max(1,Math.ceil(t/pp0[0])+l.adj);l.text=l.name+' x'+npp+' '+pp0[1]+(npp>1?'s':'');l.pq=npp;l.pu=(pp0[1]==='boîte'?'la ':'le ')+pp0[1];}
   else if(l.u==='pièce'&&UNITNOUN[norm(l.name)]){l.adj=state.adj[l.key]||0;var cs=Math.max(1,Math.ceil(t)+l.adj);l.text=l.name+' '+cs+' '+UNITNOUN[norm(l.name)]+(cs>1?'s':'');l.pq=cs;l.pu="l'unité";}
-  else if(COUNT.indexOf(l.u)>=0){l.adj=state.adj[l.key]||0;var c=Math.max(1,Math.ceil(t)+l.adj);l.text=l.name+' x'+c;l.pq=c;l.pu="l'unité";}
+  else if(COUNT.indexOf(l.u)>=0){l.adj=state.adj[l.key]||0;var c=Math.max(1,Math.ceil(t)+l.adj);l.text=l.name+' x'+c+(l.u==='pièce'?' pièce'+(c>1?'s':''):'');l.pq=c;l.pu="l'unité";}
   else if(l.u==='tranches'&&PACKS[norm(l.name)]){l.adj=state.adj[l.key]||0;var np2=Math.max(1,Math.ceil(t/PACKS[norm(l.name)])+l.adj);l.text=l.name+' x'+np2+(np2>1?' paquets':' paquet');l.pq=np2;l.pu='le paquet';}
   else if(l.u==='tranches'){l.adj=state.adj[l.key]||0;var c2=Math.max(1,Math.ceil(t)+l.adj);l.text=l.name+' '+c2+' tranches';l.pq=c2;l.pu='la tranche';}
   else if(l.u==='g'){l.adj=state.adj[l.key]||0;var g=Math.max(5,Math.ceil(l.tot/5-1e-9)*5+l.adj*100);l.text=l.name+' '+(g>=1000?fr(g/1000,2)+' kg':g+' g');l.pq=g/1000;l.pu='le kg';}
   else if(l.u==='ml'){l.adj=state.adj[l.key]||0;var v=Math.max(5,Math.ceil(l.tot/5-1e-9)*5+l.adj*100);l.text=l.name+' '+(v>=1000?fr(v/1000,2)+' L':v+' ml');l.pq=v/1000;l.pu='le litre';}
   else {l.adj=state.adj[l.key]||0;var c3=Math.max(1,Math.ceil(t)+l.adj);l.text=l.name+' x'+c3;l.pq=c3;l.pu="l'unité";}
+  (function(){ /* affichage dans l'unité choisie par l'utilisateur */
+    var ad=state.adj[l.key]||0,W={'pièce':'pièce','paquet':'paquet','pot':'pot','boîte':'boîte','portion':'portion'};
+    if(W[l.u]){var cd=Math.max(1,Math.ceil(t)+ad);l.text=l.name+' x'+cd+' '+W[l.u]+(cd>1?'s':'')}
+    else if(l.u==='tranches'){var ct=Math.max(1,Math.ceil(t)+ad);l.text=l.name+' '+ct+' tranches'}
+    else if(l.u==='g'){var gd=Math.max(5,Math.ceil(l.tot/5-1e-9)*5+ad*100);l.text=l.name+' '+(gd>=1000?fr(gd/1000,2)+' kg':gd+' g')}
+    else if(l.u==='ml'){var vd=Math.max(5,Math.ceil(l.tot/5-1e-9)*5+ad*100);l.text=l.name+' '+(vd>=1000?fr(vd/1000,2)+' L':vd+' ml')}
+  })();
   var p=state.prices[l.key];
   if(p==null||p===''){var dp=DEFP[norm(l.name)+'|'+l.u];if(dp!=null) p=dp}
   l.price=(p!=null&&p!=='')?Number(p):null;
