@@ -342,6 +342,12 @@ nav .logo{display:none}
 .mealtop{margin:20px 0 22px}
 .mealtop .btn{width:100%;justify-content:center}
 .catsel{width:100%;height:48px;font-size:15px;font-weight:600}
+.recipe{background:var(--tint);border-radius:14px;padding:12px 14px}
+.recipe b{font-size:13.5px}
+.recipe ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.4}
+.recipe .rempty{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+#nm_rec{min-height:110px;font-family:inherit;font-size:15px}
+.band.cartb{opacity:.85;margin-top:18px}
 .iname{display:flex;align-items:center;gap:10px;min-width:0}
 .vb{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--muted);background:transparent;color:#fff;font-size:15px;font-weight:700;line-height:1;display:inline-grid;place-items:center;padding:0;cursor:pointer;transition:background .15s,border-color .15s}
 .vb.on{background:var(--ok);border-color:var(--ok)}
@@ -396,7 +402,15 @@ var STD={
 };
 var ALIAS={'poulet':'Blanc de poulet','steak hache surgele':'Steak haché','steak hache':'Steak haché','poivron':'Poivron rouge','oignons':'Oignon',
  'jus de citron':'Citron','carotte':'Carottes','epinard':'Épinards','epinards':'Épinards','pomme de terre':'Pommes de terre','patates':'Pommes de terre',
- 'spaghetti':'Spaghettis','tagliatelle':'Tagliatelles','oeuf':'Œufs','oeufs':'Œufs','brocoli':'Brocolis','creme':'Crème fraîche','boeuf':'Bœuf','chevre':'Fromage de chèvre','algues':'Algues nori','veau':'Veau pour blanquette','porc':'Porc à sauter','jambon':'Jambon blanc','steak de boeuf ou de porc':'Steak de bœuf'};
+ 'spaghetti':'Spaghettis','tagliatelle':'Tagliatelles','oeuf':'Œufs','oeufs':'Œufs','brocoli':'Brocolis','creme':'Crème fraîche','boeuf':'Bœuf','chevre':'Fromage de chèvre','algues':'Algues nori','veau':'Veau pour blanquette','porc':'Porc à sauter','jambon':'Jambon blanc','steak de boeuf ou de porc':'Bœuf','steak de boeuf':'Bœuf','viande hachee':'Steak haché','fromage':'Fromage râpé','cheddar en tranches':'Fromage en tranches','cheddar en tranche':'Fromage en tranches',
+ 'baguette':'Pain à sandwich','pain':'Pain à sandwich','pain baguette':'Pain à sandwich','pain sandwich':'Pain à sandwich','pain pour sandwich':'Pain à sandwich','pain de sandwich':'Pain à sandwich','baguette de pain':'Pain à sandwich','pain a sandwich':'Pain à sandwich',
+ 'pain burger':'Pain à burger','buns':'Pain à burger','wrap':'Wraps','tortilla':'Wraps','tortillas':'Wraps',
+ 'salade verte':'Salade','laitue':'Salade','tomate':'Tomates','courgette':'Courgettes','poireau':'Poireaux','champignon':'Champignons','champignons de paris':'Champignons','concombres':'Concombre','avocats':'Avocat','citrons':'Citron',
+ 'escalope de poulet':'Blanc de poulet','escalopes de poulet':'Blanc de poulet','filet de poulet':'Blanc de poulet','filets de poulet':'Blanc de poulet','escalopes':'Blanc de poulet',
+ 'pave de saumon':'Saumon','paves de saumon':'Saumon','saumon frais':'Saumon','lardon':'Lardons','frites surgelees':'Frites','riz basmati':'Riz','riz long':'Riz',
+ 'fromage rape':'Fromage râpé','emmental rape':'Fromage râpé','gruyere rape':'Fromage râpé','lait demi-ecreme':'Lait','beurre doux':'Beurre','beurre demi-sel':'Beurre','petit pois':'Petits pois','oeuf':'Œufs'};
+var CATFIX={'petits pois':['Conserves','conserve'],'champignons':['Conserves','conserve'],'mayonnaise':['Épicerie salée','sec'],'moutarde':['Épicerie salée','sec'],'sauce enola':['Épicerie salée','sec'],'sauce nino':['Épicerie salée','sec'],'sauce kebab':['Épicerie salée','sec'],'gnocchis':['Crèmerie','frais'],'raviolis':['Conserves','conserve']};
+function aliasName(n){var k=norm(n),ua=(typeof state!=='undefined'&&state.aliases)?state.aliases[k]:null;return ua||ALIAS[k]||n}
 var FRESHR={'crevettes':'Poissonnerie','fruits de mer':'Poissonnerie','saumon':'Poissonnerie','steak hache':'Boucherie','epinards':'Fruits et légumes','petits pois':'Fruits et légumes','brocolis':'Fruits et légumes','frites':'Fruits et légumes'};
 
 /* ---------- Repas de départ (format identique à l'import ChatGPT) ---------- */
@@ -1766,7 +1780,8 @@ function $(id){return document.getElementById(id)}
 function canonName(raw){
   raw=String(raw).replace(/\(.*?\)/g,'').trim();
   var n=norm(raw);
-  return ALIAS[n]||cap(raw);
+  var ua=(typeof state!=='undefined'&&state.aliases)?state.aliases[n]:null;
+  return ua||ALIAS[n]||cap(raw);
 }
 function normUnit(u){
   var n=norm(u);
@@ -1848,7 +1863,7 @@ function parseIng(line){
   }
   var pk=(std&&std[2]&&std[1]===u)?std[2]:0;
   var st=norm(p[4]||'');
-  var r=p[3]?matchRayon(p[3]):rayonFor(nn);
+  var r=p[3]?matchRayon(p[3]):((CATFIX[nn]&&CATFIX[nn][0])||rayonFor(nn));
   var s;
   if(/surgel/.test(st)) s='surgelé';
   else if(/conserve/.test(st)) s='conserve';
@@ -1873,21 +1888,26 @@ function parseMeals(text){
     if((m=l.match(/^CAT[ÉE]GORIE\s*:\s*(.+)$/i))){cur.cat=matchCat(m[1]);cur.catSet=true;return;}
     if((m=l.match(/^PERSONNES\s*:\s*(\d+)/i))){cur.base=Math.max(1,parseInt(m[1],10));return;}
     if((m=l.match(/^NOTE\s*:\s*(.+)$/i))){cur.note=m[1].trim();return;}
+    if((m=l.match(/^RECETTE\s*:\s*(.*)$/i))){cur.recipe=[];if(m[1].trim()) m[1].split(/\s*\/\s*/).forEach(function(x){if(x.trim()) cur.recipe.push(x.trim())});return;}
+    if(cur.recipe&&(m=l.match(/^\d+\s*[.)]\s*(.+)$/))){cur.recipe.push(m[1].trim());return;}
     if((m=l.match(/^[-*•]\s*(.+\|.+)$/))){var ing=parseIng(m[1]); if(ing) cur.ings.push(ing);}
   });
   return meals.filter(function(x){return x.name&&x.ings.length});
 }
+var RECIPES={"m_pates-carbonara": ["Cuire les pâtes. Faire dorer les lardons à sec.", "Hors du feu, mélanger la crème avec les lardons (ajouter 1 jaune d'œuf si tu veux).", "Mélanger aux pâtes avec un peu d'eau de cuisson, poivrer."], "m_pates-aux-crevettes": ["Cuire les pâtes. Faire revenir les crevettes 2-3 min à la poêle avec de l'ail.", "Ajouter la crème, saler, poivrer, laisser réduire 2 min.", "Mélanger aux pâtes."], "m_pates-aux-fruits-de-mer": ["Cuire les pâtes.", "Poêler les fruits de mer 3 min, ajouter la crème et laisser mijoter 3 min.", "Mélanger aux pâtes, poivrer."], "m_pates-au-poivre-et-au-steak": ["Cuire les pâtes. Saisir les steaks 2-3 min par face, les réserver.", "Dans la poêle, ajouter la crème et beaucoup de poivre, laisser réduire 2 min.", "Servir les pâtes avec la sauce et le steak tranché."], "m_tagliatelles-saumon-et-boursin": ["Cuire les tagliatelles. Poêler le saumon en dés 3-4 min.", "Ajouter le Boursin et 2 cuillères d'eau de cuisson, remuer jusqu'à sauce crémeuse.", "Mélanger aux pâtes."], "m_spaghettis-ail-et-parmesan": ["Cuire les spaghettis. Faire revenir l'ail émincé 1 min dans l'huile d'olive, sans le brûler.", "Mélanger les pâtes avec l'ail, un peu d'eau de cuisson et le parmesan.", "Poivrer et servir tout de suite."], "m_gnocchis-sauce-tomate-mozzarella": ["Chauffer la sauce tomate. Faire dorer les gnocchis 5 min à la poêle avec un peu d'huile.", "Ajouter la sauce tomate, puis la mozzarella en morceaux.", "Laisser fondre 2-3 min à couvert."], "m_raviolis": ["Cuire les raviolis selon le paquet (2-3 min si frais).", "Égoutter et servir avec un filet d'huile d'olive ou de la sauce."], "m_lasagne-saumon-epinards": ["Béchamel : fondre le beurre, ajouter la farine, puis le lait peu à peu en remuant. Faire revenir les échalotes, les épinards et le saumon en dés.", "Monter en couches : béchamel, lasagnes, saumon et épinards. Finir par béchamel et fromage râpé.", "Four 200 °C, 30-35 min."], "m_riz-cantonais": ["Cuire le riz. Faire revenir l'oignon, le poivron et les petits pois 5 min.", "Pousser sur le côté, brouiller les œufs dans la poêle.", "Ajouter le riz et la sauce soja, mélanger 3 min à feu vif."], "m_riz-au-poulet-creme-fraiche-et-moutarde": ["Cuire le riz. Poêler le poulet en dés 6-7 min.", "Ajouter la crème et 1 cuillère de moutarde, laisser mijoter 3 min.", "Servir sur le riz."], "m_riz-avocat-et-poulet-sauce-teriyaki": ["Cuire le riz. Poêler le poulet en dés 6 min, ajouter la sauce teriyaki et laisser caraméliser 2 min.", "Couper l'avocat en tranches.", "Dresser dans un bol : riz, poulet, avocat."], "m_gratin-pommes-de-terre-lardons-et-creme": ["Éplucher et couper les pommes de terre en rondelles fines. Faire dorer les lardons.", "Mettre dans un plat avec la crème, saler, poivrer.", "Four 200 °C, 40-45 min."], "m_tenders-de-poulet-maison": ["Couper les blancs en lanières. Passer dans la farine, les œufs battus, puis les cornflakes écrasés et épicés.", "Four 200 °C, 15-18 min en retournant à mi-cuisson.", "Sauce ranch : mélanger yaourt, mayonnaise, jus de citron, ail écrasé et ciboulette. Laisser reposer 30 min au frais."], "m_burger-classique": ["Poêler les steaks 3-4 min par face avec le cheddar à la fin. Faire dorer le bacon et l'oignon.", "Toaster les pains.", "Monter : sauce, salade, steak, bacon, oignon."], "m_burger-au-roquefort": ["Poêler les steaks 3-4 min par face. Faire dorer le bacon et l'oignon.", "Poser le roquefort sur les steaks chauds pour qu'il fonde. Toaster les pains.", "Monter avec la salade."], "m_burgers-sauce-cheddar": ["Poêler les steaks 3-4 min par face. Faire dorer le bacon et l'oignon.", "Chauffer la sauce cheddar 1 min. Toaster les pains.", "Monter : salade, steak, cheddar, bacon, oignon, sauce."], "m_steak-hache-et-frites": ["Cuire les frites au four ou à la friteuse à air.", "Poêler les steaks 3-4 min par face.", "Servir avec les frites."], "m_sandwich-steak-hache-frites": ["Cuire les frites. Poêler les steaks 3-4 min par face.", "Ouvrir le pain, y mettre le steak puis les frites.", "Ajouter la sauce de ton choix."], "m_boulettes-de-viande-sauce-tomate": ["Mélanger la viande, l'oignon et l'ail hachés, la chapelure, sel et poivre. Former des boulettes.", "Les dorer 5 min à la poêle, ajouter la sauce tomate et laisser mijoter 10 min.", "Servir avec les pâtes ou le riz."], "m_boeuf-a-l-oignon": ["Mélanger le bœuf émincé avec 1 cuillère de maïzena et un peu de sauce soja. Cuire le riz.", "Saisir le bœuf 2 min à feu vif, le réserver. Faire revenir l'oignon.", "Remettre le bœuf, ajouter sauce soja et sauce huître, mélanger 1 min."], "m_epinards-poulet-et-salade-de-carottes-rapees": ["Poêler le poulet 6-7 min. Faire tomber les épinards 3 min à la poêle.", "Râper les carottes et assaisonner avec huile, vinaigre, sel.", "Servir avec la salade."], "m_brocolis-nature-au-poulet": ["Cuire les brocolis 8-10 min à la vapeur ou à l'eau.", "Poêler le poulet 6-7 min, saler, poivrer.", "Servir ensemble."], "m_brocolis-au-poivre-avec-vrai-steak": ["Cuire les brocolis 8-10 min.", "Saisir les steaks 2-3 min par face, poivrer généreusement.", "Servir les brocolis avec le steak."], "m_brocolis-au-poivre-avec-steak-de-porc": ["Cuire les brocolis 8-10 min.", "Poêler les steaks de porc 4-5 min par face, poivrer.", "Servir ensemble."], "m_concombre-farci-au-thon": ["Couper les concombres en tronçons et les évider.", "Mélanger le thon égoutté, la mayonnaise, le fromage blanc, sel et poivre.", "Garnir les tronçons et garder au frais."], "m_croc-boursin-saumon-mozzarella": ["Tartiner le pain de mie de Boursin, ajouter le saumon et la mozzarella, refermer.", "Cuire 3-4 min de chaque côté à la poêle, ou au grille-pain / four.", "Couper en deux."], "m_crepes-aux-epinards": ["Mixer les épinards avec le lait, les œufs et la farine (pâte lisse), saler.", "Cuire de fines crêpes à la poêle huilée, 1-2 min par face.", "Garnir à ton goût."], "m_potimarron-au-fromage-coulant-et-pommes-de-terre": ["Couper le potimarron en quartiers, les pommes de terre en dés, mettre au four avec l'ail, 200 °C, 35 min.", "Inciser le dessus du Mont d'Or et enfourner les 15 dernières min.", "Servir en trempant les légumes dans le fromage."], "m_kebab-aux-pst": ["Sauce : yaourt, ail, citron, ciboulette, sel. Faire revenir l'oignon et la viande avec la sauce soja et le bouillon.", "Chauffer le pain kebab.", "Garnir : salade, tomates, viande, sauces."], "m_taboule": ["Verser de l'eau chaude sur la semoule (même volume), couvrir 5 min, égrener.", "Couper concombre, avocat et poivron en petits dés.", "Mélanger avec le jus de citron, l'huile, sel, poivre. Frais 30 min."], "m_soupe-de-chou-carottes-pommes-de-terre-oignons-et-celeri": ["Couper tous les légumes en morceaux.", "Les couvrir d'eau avec du sel, cuire 30-35 min.", "Servir tel quel ou mixé."], "m_sandwich-beurre-cornichons-et-jambon-sec": ["Couper le pain et le beurrer.", "Ajouter le jambon sec et les cornichons en rondelles.", "Refermer."], "m_sandwich-beurre-cornichons-et-jambon-blanc": ["Couper le pain et le beurrer.", "Ajouter le jambon blanc et les cornichons en rondelles.", "Refermer."], "m_raclette": ["Cuire les pommes de terre à l'eau 20 min.", "Mettre l'appareil en route avec le fromage et la charcuterie.", "Servir avec cornichons et salade."], "m_pates-chevre-miel": ["Cuire les pâtes. Chauffer la crème avec le fromage de chèvre en morceaux jusqu'à ce qu'il fonde.", "Ajouter 1 cuillère de miel, poivrer.", "Mélanger aux pâtes."], "m_pates-au-thon-et-a-l-algue": ["Cuire les pâtes. Égoutter le thon et le mélanger avec la mayonnaise et un peu de sauce soja.", "Mélanger aux pâtes chaudes.", "Ajouter les algues nori émiettées."], "m_spaghettis-aux-epluchures-de-courgette": ["Cuire les spaghettis. Faire revenir les épluchures de courgette avec l'ail 5 min.", "Mélanger avec les pâtes et un peu d'eau de cuisson.", "Finir au parmesan et au poivre."], "m_pates-saumon-tomates-cerises": ["Cuire les pâtes. Faire revenir les tomates cerises 5 min, ajouter le saumon en dés 3-4 min.", "Ajouter la crème, saler, poivrer, laisser mijoter 2 min.", "Mélanger aux pâtes."], "m_pates-oignons-confits-au-four": ["Oignons et ail en quartiers avec de l'huile d'olive, four 200 °C, 35-40 min.", "Les écraser avec la crème, mixer ou écraser à la fourchette.", "Mélanger aux pâtes cuites, finir au parmesan."], "m_pates-champignons-creme": ["Cuire les pâtes. Faire dorer les champignons émincés 5 min avec l'ail.", "Ajouter la crème, saler, poivrer, laisser mijoter 3 min.", "Mélanger aux pâtes."], "m_gratin-de-pates": ["Cuire les pâtes 2 min de moins que prévu. Les mélanger avec la crème, le jambon en morceaux, sel et poivre.", "Verser dans un plat, couvrir de fromage râpé.", "Four 200 °C, 15-20 min."], "m_mac-cheese": ["Cuire les pâtes. Fondre le beurre, ajouter la farine, puis le lait en remuant, puis la crème.", "Ajouter le cheddar et laisser fondre.", "Mélanger aux pâtes. Gratiner 10 min si tu veux."], "m_spicy-noodle": ["Cuire les nouilles. Cuire les œufs (à la poêle ou durs).", "Mélanger les nouilles avec la sauce épicée du paquet et un peu d'eau de cuisson.", "Ajouter les œufs par-dessus."], "m_nouilles-sautees-poulet-legumes": ["Cuire les nouilles. Poêler le poulet en lanières 6 min, le réserver.", "Faire sauter oignon, carottes et poivron 5 min à feu vif.", "Remettre poulet et nouilles, ajouter la sauce soja, mélanger 2 min."], "m_poulet-roti": ["Saler et poivrer le poulet, glisser de l'ail à l'intérieur. Mettre les pommes de terre autour.", "Four 200 °C, 1 h 15 (environ 20 min par 500 g), arroser de temps en temps.", "Laisser reposer 10 min avant de découper."], "m_escalope-de-poulet-sauce-creme-champignons": ["Poêler les escalopes 5-6 min par face, les réserver.", "Faire dorer l'oignon et les champignons 5 min, ajouter la crème et laisser mijoter 3 min.", "Napper les escalopes de sauce."], "m_poulet-curry-coco": ["Cuire le riz. Dorer l'oignon, puis le poulet en dés 5 min.", "Ajouter le curry (1 c. à soupe), le lait de coco, saler.", "Mijoter 10 min et servir sur le riz."], "m_boeuf-bourguignon": ["Dorer les lardons, l'oignon et la viande dans une cocotte.", "Ajouter les carottes en rondelles, le vin rouge, sel, poivre.", "Couvrir et mijoter 2 h 30 à feu doux."], "m_blanquette-de-veau": ["Faire revenir la viande dans le beurre avec l'oignon, couvrir d'eau, ajouter carottes et champignons. Mijoter 1 h 15.", "Faire un roux (beurre + farine), ajouter un peu de bouillon, puis la crème.", "Mélanger à la viande et servir avec le riz."], "m_aligot-et-cuisse-de-canard-confite": ["Faire dorer les cuisses de canard à la poêle côté peau, 10 min, puis 5 min de l'autre.", "Réchauffer l'aligot à feu doux en remuant.", "Servir ensemble."], "m_magret-de-canard": ["Inciser la peau en quadrillage. Cuire côté peau 6-8 min à froid puis à feu moyen, retourner 3-4 min.", "Laisser reposer 5 min. Cuire les pommes de terre (sautées ou au four).", "Trancher et servir."], "m_porc-au-caramel": ["Cuire le riz. Faire un caramel avec le sucre (2 c. à soupe) et un peu d'eau.", "Dorer le porc avec l'oignon et l'ail, ajouter le caramel et la sauce soja.", "Mijoter 10 min et servir sur le riz."], "m_gigot-d-agneau": ["Piquer le gigot d'ail, saler, poivrer. Four 200 °C, environ 15 min par 500 g.", "Réchauffer les flageolets.", "Laisser reposer 10 min, découper."], "m_mafe": ["Dorer l'oignon, puis le poulet en morceaux. Ajouter le concentré de tomates et la pâte d'arachide délayée dans de l'eau.", "Ajouter carottes et pommes de terre en morceaux, mijoter 35-40 min.", "Cuire le riz et servir."], "m_lasagne-epinards-mozzarella": ["Faire tomber les épinards 3 min. Mélanger la sauce tomate et la crème.", "Monter en couches : sauce, lasagnes, épinards, mozzarella. Finir par du fromage râpé.", "Four 200 °C, 30 min."], "m_sushi-lasagne": ["Cuire le riz à sushi, l'assaisonner de sauce soja. Couper saumon, avocat et concombre.", "Dans un plat : couche de riz, fromage frais, saumon, avocat, concombre, puis riz.", "Garnir d'algues nori émiettées, garder au frais 30 min."], "m_hachis-parmentier": ["Cuire les pommes de terre, les écraser avec le beurre et le lait. Faire revenir l'oignon et la viande 8 min.", "Mettre la viande au fond d'un plat, couvrir de purée et de fromage râpé.", "Four 200 °C, 20 min."], "m_quiche-lorraine": ["Faire dorer les lardons. Mélanger œufs, crème, sel, poivre.", "Étaler la pâte dans un moule, ajouter les lardons, verser l'appareil, couvrir de fromage.", "Four 180 °C, 35 min."], "m_moussaka": ["Trancher les aubergines et les dorer à la poêle. Faire revenir l'oignon et la viande, ajouter la sauce tomate.", "Béchamel : beurre, farine, lait. Monter : aubergines, viande, béchamel, fromage.", "Four 200 °C, 30-35 min."], "m_couscous": ["Faire revenir l'oignon, ajouter carottes, courgettes, poulet, ras el hanout et couvrir d'eau. Mijoter 30 min avec les pois chiches.", "Cuire les merguez à la poêle.", "Préparer la semoule avec de l'eau chaude, égrener et servir."], "m_saucisse-puree": ["Cuire les pommes de terre 20 min, les écraser avec le beurre et le lait chaud.", "Cuire les saucisses 12-15 min à la poêle en les retournant.", "Servir ensemble."], "m_butternut-farcie-a-la-viande-hachee": ["Couper la butternut en deux, retirer les graines, cuire 30 min à 200 °C.", "Faire revenir l'oignon et la viande, garnir les moitiés.", "Couvrir de fromage râpé, gratiner 10 min."], "m_gratin-dauphinois": ["Éplucher et trancher finement les pommes de terre. Frotter le plat d'ail.", "Les disposer avec la crème et le lait, saler, poivrer.", "Four 180 °C, 1 h."], "m_poelee-de-courgettes-pommes-de-terre-et-oeufs": ["Cuire les pommes de terre en dés 10 min, puis les dorer avec l'oignon.", "Ajouter les courgettes et cuire 8 min.", "Casser les œufs dessus, couvrir 3-4 min."], "m_riz-a-la-courgette": ["Cuire le riz. Faire revenir l'ail et les courgettes 8 min.", "Mélanger au riz avec le fromage râpé.", "Saler, poivrer."], "m_riz-saute-aux-legumes": ["Cuire le riz. Faire sauter l'oignon, les carottes en dés, le poivron et les petits pois 6 min.", "Ajouter le riz et la sauce soja, puis les œufs brouillés.", "Mélanger 2 min à feu vif."], "m_poivrons-farcis": ["Couper le chapeau des poivrons, les vider. Faire revenir l'oignon et la viande, ajouter riz cuit et sauce tomate.", "Garnir les poivrons, couvrir de fromage râpé.", "Four 200 °C, 30 min."], "m_panini-jambon-mozzarella": ["Garnir le pain de jambon et de mozzarella.", "Cuire à la presse panini ou à la poêle 3-4 min par face.", "Servir chaud."], "m_panini-saumon": ["Tartiner le pain de Boursin, ajouter le saumon et la mozzarella.", "Cuire à la presse panini ou à la poêle 3-4 min par face.", "Servir chaud."], "m_sandwich-oeuf-mayo": ["Cuire les œufs durs 10 min, les écraser avec la mayonnaise, sel, poivre.", "Garnir le pain de salade et d'œuf mayo.", "Refermer."], "m_sandwich-thon": ["Mélanger le thon égoutté avec la mayonnaise.", "Garnir le pain de salade, tomates et thon.", "Refermer."], "m_sandwich-merguez-frites": ["Cuire les frites. Cuire les merguez 8-10 min à la poêle.", "Garnir le pain de merguez puis de frites.", "Ajouter la sauce de ton choix."], "m_wraps-au-poulet": ["Poêler le poulet en lanières 6 min, saler, poivrer.", "Garnir les wraps de salade, tomates, poulet.", "Rouler et couper en deux."], "m_wraps-au-saumon": ["Tartiner les wraps de Boursin.", "Ajouter saumon, concombre en bâtonnets et salade.", "Rouler serré."], "m_wraps-oeufs-jambon": ["Cuire les œufs (durs ou brouillés).", "Garnir les wraps de salade, jambon et œufs.", "Rouler."], "m_croque-monsieur": ["Beurrer le pain de mie, garnir de jambon et de fromage, refermer.", "Cuire 3-4 min par face à la poêle ou 10 min au four à 200 °C.", "Servir chaud."], "m_pizza-maison": ["Étaler la pâte, couvrir de sauce tomate.", "Ajouter jambon, mozzarella et fromage râpé.", "Four 220 °C, 12-15 min."], "m_pizza-pepperoni": ["Étaler la pâte, couvrir de sauce tomate.", "Ajouter fromage râpé, mozzarella et pepperoni.", "Four 220 °C, 12-15 min."], "m_pizza-poulet": ["Poêler le poulet en dés 6 min. Étaler la pâte, couvrir de sauce tomate.", "Ajouter poulet, oignon émincé, mozzarella et fromage râpé.", "Four 220 °C, 12-15 min."], "m_tarte-a-la-carotte": ["Râper les carottes, les mélanger avec 2 œufs, la crème, sel, poivre.", "Étaler la pâte dans un moule, verser l'appareil, ajouter le fromage.", "Four 180 °C, 35 min."], "m_tarte-aux-poireaux": ["Faire fondre les poireaux en rondelles avec les lardons 10 min.", "Mélanger avec œufs et crème, verser sur la pâte étalée.", "Four 180 °C, 35 min."], "m_tarte-aux-concombres": ["Couper le concombre en rondelles, bien l'égoutter. Mélanger œufs et crème, sel, poivre.", "Étaler la pâte, disposer le concombre et le chèvre émietté, verser l'appareil.", "Four 180 °C, 35 min."], "m_tarte-aux-champignons": ["Faire dorer les champignons et l'oignon 8 min.", "Étaler la pâte, ajouter les champignons, verser œufs et crème battus.", "Four 180 °C, 35 min."], "m_tarte-aux-tomates": ["Étaler la pâte, la tartiner de moutarde, couvrir de fromage râpé.", "Disposer les tomates en rondelles, saler, poivrer.", "Four 200 °C, 30-35 min."], "m_tarte-tatin-au-chou-rouge": ["Faire revenir le chou rouge émincé et l'oignon 15 min avec 1 cuillère de miel.", "Les mettre au fond d'un moule, ajouter le chèvre, couvrir de pâte feuilletée en rentrant les bords.", "Four 200 °C, 25-30 min, démouler tiède."], "m_tarte-aux-epinards": ["Faire tomber les épinards 3 min, bien les égoutter.", "Étaler la pâte, ajouter les épinards, verser œufs et crème battus.", "Four 180 °C, 35 min."], "m_tarte-raclette": ["Cuire les pommes de terre en rondelles 10 min.", "Étaler la pâte, tartiner de crème, ajouter pommes de terre, charcuterie et fromage.", "Four 200 °C, 25-30 min."], "m_bricks-aux-epinards": ["Faire tomber les épinards, les mélanger avec le chèvre.", "Garnir les feuilles de brick, casser un œuf dessus, plier en triangle.", "Four 200 °C, 10-12 min, ou poêle huilée 2 min par face."], "m_bricks-au-thon": ["Mélanger le thon égoutté avec le fromage râpé.", "Garnir les feuilles, casser un œuf dessus, plier.", "Four 200 °C, 10-12 min, ou poêle huilée 2 min par face."], "m_bricks-saumon-poireaux": ["Faire fondre les poireaux 8 min, ajouter le saumon en dés et la crème.", "Garnir les feuilles de brick, plier.", "Four 200 °C, 10-12 min."], "m_bricks-au-fromage": ["Garnir les feuilles de brick de fromage, plier en triangle.", "Four 200 °C, 10 min, ou poêle huilée 2 min par face.", "Servir chaud."], "m_soupe-thai": ["Cuire le poulet en dés dans un peu d'huile avec la pâte de curry rouge 3 min. Ajouter bouillon et lait de coco.", "Ajouter les champignons, mijoter 10 min, puis les nouilles 3-4 min.", "Finir avec le jus de citron."], "m_soupe-de-concombre": ["Mixer les concombres avec le yaourt, la crème, l'ail, sel et poivre.", "Laisser reposer au frais 1 h.", "Servir bien froid."], "m_salade-de-fruits": ["Éplucher et couper les fruits en morceaux.", "Mélanger avec un peu de jus de citron.", "Garder au frais."], "m_salade-composee-au-riz": ["Cuire le riz et les œufs durs (10 min), laisser refroidir.", "Couper tomates et concombre, égoutter le thon et le maïs.", "Mélanger avec l'huile, le vinaigre, sel, poivre."]};
+function recipeOf(m){return (m.recipe&&m.recipe.length)?m.recipe:(RECIPES[m.id]||null)}
 function qtyField(i){return (i.e&&0)?'':String(i.q).replace('.',',')+(i.e?'~':'')}
 function serialize(m){
   var out=['REPAS : '+m.name,'CATÉGORIE : '+m.cat,'PERSONNES : '+m.base];
   if(m.note) out.push('NOTE : '+m.note);
+  var rc=recipeOf(m);if(rc&&rc.length){out.push('RECETTE :');rc.forEach(function(x,i){out.push((i+1)+'. '+x)})}
   out.push('INGRÉDIENTS :');
   m.ings.forEach(function(i){out.push('- '+[i.n,qtyField(i),i.u,i.r,i.s].join(' | '))});
   return out.join('\n');
 }
 
 /* ---------- État et stockage ---------- */
-var state={meals:[],deleted:[],sel:{},checked:{},stock:{},stateOv:{},prices:{},packOv:{},persons:2,target:28,budget:[190,250],order:RAYONS.slice(),tab:'meals',cat:'Tous',flt:'all',q:'',adj:{},extras:[],xknown:{},defs:{},bagCfg:{'echalotes':{min:5,size:0},'ail':{min:5,size:0}}};
+var state={meals:[],deleted:[],sel:{},checked:{},stock:{},stateOv:{},prices:{},packOv:{},persons:2,target:28,budget:[190,250],order:RAYONS.slice(),tab:'meals',cat:'Tous',flt:'all',q:'',adj:{},extras:[],xknown:{},defs:{},aliases:{},fixv:0,bagCfg:{'echalotes':{min:5,size:0},'ail':{min:5,size:0},'pain a sandwich':{min:1,size:2,word:'paquet'}}};
 var mem=null;
 function loadSaved(){try{var s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return mem}}
 function save(){var s=JSON.stringify(state);mem=JSON.parse(s);try{localStorage.setItem(KEY,s)}catch(e){}syncDirty()}
@@ -2025,27 +2045,30 @@ function initInner(){
     if(!mealById(id)&&state.deleted.indexOf(id)<0) state.meals.push({id:id,name:r[0],cat:r[1],base:2,note:'',ings:[],resto:true,seed:true});
   });
   if(!state.validated){state.meals.forEach(function(m){if(m.b2) return;m.note='';m.ings.forEach(function(i){i.e=false})});state.validated=1}
+  if(!state.aliases) state.aliases={};
   if(state.bagV!==2){state.bagCfg={'echalotes':{min:5,size:0},'ail':{min:5,size:0}};state.bagV=2}
+  if(!state.bagCfg['pain a sandwich']) state.bagCfg['pain a sandwich']={min:1,size:2,word:'paquet'};
   applyGpt();
   state.meals.forEach(function(m){if(CATS.indexOf(m.cat)<0) m.cat=matchCat(m.cat)});
   state.tab='meals';
+  var allFix=(state.fixv||0)<2;state.meals.forEach(function(m){if(!allFix&&m.edited) return;m.ings.forEach(function(g){var f=CATFIX[norm(aliasName(g.n))];if(f){g.r=f[0];g.s=f[1]}})});state.fixv=2;
   save();
 }
 
 /* ---------- Calcul de la liste ---------- */
-function effState(ing){var o=state.stateOv[norm(ing.n)];return (o&&(ing.s==='frais'||ing.s==='surgelé'))?o:ing.s}
+function effState(ing){var o=state.stateOv[norm(aliasName(ing.n))];return (o&&(ing.s==='frais'||ing.s==='surgelé'))?o:ing.s}
 function mealFactor(id){var s=state.sel[id],m=mealById(id);if(!s||!m) return 0;return ((s.p||state.persons)/(m.base||2))*s.n}
 function buildList(){
   var lines={};
   Object.keys(state.sel).forEach(function(id){
     var m=mealById(id); if(!m) return; var f=mealFactor(id);
     m.ings.forEach(function(ing,idx){
-      var st=effState(ing);
-      var key=norm(ing.n)+'|'+st+'|'+ing.u;
-      var ln=lines[key]||(lines[key]={key:key,name:ing.n,st:st,u:ing.u,r:ing.r,tot:0,pk:0,est:false,contrib:[],orig:ing.s});
+      var st=effState(ing),nmA=aliasName(ing.n);
+      var key=norm(nmA)+'|'+st+'|'+ing.u;
+      var ln=lines[key]||(lines[key]={key:key,name:nmA,st:st,u:ing.u,r:ing.r,tot:0,pk:0,est:false,contrib:[],orig:ing.s});
       ln.tot+=ing.q*f; if(ing.e) ln.est=true;
       ln.contrib.push({id:id,idx:idx,q:ing.q*f,f:f,meal:m.name});
-      var po=state.packOv[norm(ing.n)+'|'+ing.u];
+      var po=state.packOv[norm(nmA)+'|'+ing.u];
       ln.pk=(po!=null)?po:(ln.pk||ing.pk||0);
     });
   });
@@ -2068,7 +2091,7 @@ var WEIGHED=/^(pates|spaghettis|tagliatelles|macaronis|penne|fusilli|nouilles ch
 function finish(l){
   var t=l.tot-1e-6;
   var bc=state.bagCfg[norm(l.name)];
-  if(l.u==='pièce'&&bc&&bc.min>0&&l.tot>=bc.min-1e-6){l.adj=state.adj[l.key]||0;var nb=Math.max(1,(bc.size>0?Math.ceil(t/bc.size):1)+l.adj);l.text=l.name+' x'+nb+(nb>1?' sachets':' sachet');l.pq=nb;l.pu='le sachet';l.bag=true;}
+  if(l.u==='pièce'&&bc&&bc.min>0&&l.tot>=bc.min-1e-6){l.adj=state.adj[l.key]||0;var nb=Math.max(1,(bc.size>0?Math.ceil(t/bc.size):1)+l.adj);var bw=bc.word||'sachet';l.text=l.name+' x'+nb+' '+bw+(nb>1?'s':'');l.pq=nb;l.pu='le sachet';l.bag=true;}
   else if(l.u==='g'&&WEIGHED.test(norm(l.name))){l.adj=state.adj[l.key]||0;var pk0=l.pk||500;var np=Math.max(1,Math.ceil(t/pk0)+l.adj);var wg=Math.ceil(l.tot/5-1e-9)*5;l.text=l.name+' '+(wg>=1000?fr(wg/1000,2)+' kg':wg+' g')+' (x'+np+')';l.pq=np;l.pu="le paquet";}
   else if(l.pk&&(l.u==='g'||l.u==='ml')){l.adj=state.adj[l.key]||0;l.packs=Math.max(1,Math.ceil(t/l.pk)+l.adj);l.text=l.name+' x'+l.packs;l.pq=l.packs;l.pu="l'unité";}
   else if(COUNT.indexOf(l.u)>=0){l.adj=state.adj[l.key]||0;var c=Math.max(1,Math.ceil(t)+l.adj);l.text=l.name+' x'+c;l.pq=c;l.pu="l'unité";}
@@ -2237,13 +2260,19 @@ function renderList(m){
    '<div class="sub">'+done+' / '+active.length+' produits dans le caddie</div>'+
    '<div class="btns" style="margin-top:12px"><button class="btn primary" data-act="copy">Copier la liste</button><button class="btn" data-act="plan">Planning (PNG)</button><button class="btn" data-act="reset" id="resetBtn">Nouvelle liste</button></div></section>';
   html+=addBox();
-  groups(arr).forEach(function(g){
+  var cart=active.filter(function(l){return state.checked[l.key]});
+  var todo=arr.filter(function(l){return !state.checked[l.key]});
+  groups(todo).forEach(function(g){
     html+='<div class="band'+(g.temp===2?' f2':'')+'"><h2>'+g.title+'</h2><span>'+g.count+' produit'+(g.count>1?'s':'')+'</span></div>';
     g.rayons.forEach(function(r){
       if(r.rayon) html+='<h3 class="rayon">'+esc(r.rayon)+'</h3>';
       r.items.forEach(function(l){html+=lineRow(l)});
     });
   });
+  if(cart.length){
+    html+='<div class="band cartb"><h2>Dans le caddie</h2><span>'+cart.length+' produit'+(cart.length>1?'s':'')+'</span></div>';
+    cart.forEach(function(l){html+=lineRow(l)});
+  }
   if(stocked.length){
     html+='<details class="stock"><summary>Déjà à la maison ('+stocked.length+')</summary>'+stocked.map(function(l){
       return '<div class="ln"><div class="lt"><span class="nm">'+esc(l.text)+'</span></div><button class="btn sm" data-act="unstock" data-key="'+esc(l.key)+'">Remettre</button></div>';
@@ -2306,6 +2335,7 @@ function draftIng(name){
   var ing=parseIng(name+' |  |  |  | '); if(!ing) return null;
   var k=norm(ing.n),hasDef=(state.defs&&state.defs[k])||STD[k],kf=knownFull(k);
   if(kf){ing.r=kf.r;ing.s=kf.s;if(!hasDef){ing.q=kf.q;ing.u=kf.u}}
+  var cf=CATFIX[k];if(cf&&!kf){ing.r=cf[0];ing.s=cf[1]}
   ing.e=false;
   return ing;
 }
@@ -2315,6 +2345,7 @@ function openNewMeal(){
 }
 function drawNew(focusId){
   var d=sheetCtx.draft,kn=knownIngs();
+  d.recipe=d.recipe||'';
   var names=Object.keys(kn).map(function(k){return kn[k].n}).sort(function(a,b){return a.localeCompare(b,'fr')});
   var opt=function(arr,sel){return arr.map(function(x){return '<option'+(x===sel?' selected':'')+'>'+esc(x)+'</option>'}).join('')};
   var rows=d.ings.map(function(i,ix){
@@ -2329,11 +2360,12 @@ function drawNew(focusId){
    '<div class="nsec nline"><span class="nlab" style="margin:0">Nombre de personnes</span><span class="stepper"><button data-act="nm-pers" data-d="-1" aria-label="Une de moins">−</button><span>'+d.base+'</span><button data-act="nm-pers" data-d="1" aria-label="Une de plus">+</button></span></div>'+
    '<div class="nsec"><span class="nlab">Ingrédients'+(d.ings.length?' ('+d.ings.length+')':'')+'</span>'+(rows||'<p class="nhint">Aucun ingrédient pour l\'instant.</p>')+'</div>'+
    '<div class="nsec nadd"><label class="nlab" for="nm_ing">Ajouter un ingrédient</label><input type="text" id="nm_ing" list="nmnames" placeholder="ex. Pâtes" autocomplete="off" enterkeyhint="done"><datalist id="nmnames">'+names.map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist><p class="nhint">Le rayon et la quantité habituelle se remplissent tout seuls. Tu peux les modifier ensuite.</p><button class="btn" data-act="nm-add" style="width:100%">+ Ajouter l\'ingrédient</button></div>'+
+   '<div class="nsec"><label class="nlab" for="nm_rec">Recette (facultatif, une étape par ligne)</label><textarea id="nm_rec" rows="4" placeholder="Cuire les pâtes&#10;Faire revenir les lardons&#10;Mélanger">'+esc(d.recipe)+'</textarea></div>'+
    '<div class="btns nfoot"><button class="btn primary" data-act="nm-save">Enregistrer le repas</button><button class="btn" data-act="close">Annuler</button></div>'+
    '<button class="btn sm nlink" data-act="edit-text-new">Mode texte (avancé)</button>',true);
   if(focusId){var e=$(focusId);if(e) e.focus()}
 }
-function nmSyncTitle(){var e=$('nm_title');if(e&&sheetCtx&&sheetCtx.draft) sheetCtx.draft.name=e.value}
+function nmSyncTitle(){var e=$('nm_title');if(e&&sheetCtx&&sheetCtx.draft) sheetCtx.draft.name=e.value;var r=$('nm_rec');if(r&&sheetCtx&&sheetCtx.draft) sheetCtx.draft.recipe=r.value}
 function nmAdd(){
   nmSyncTitle();var d=sheetCtx.draft,v=($('nm_ing').value||'').trim();
   if(!v){toast('Écris le nom de l\'ingrédient.');return}
@@ -2342,11 +2374,18 @@ function nmAdd(){
   var f=d.base/2;ing.q=Math.round(ing.q*f*100)/100;
   d.ings.push(ing);drawNew('nm_ing');
 }
+
+function aliasCard(){
+  var kn=knownIngs(),names=Object.keys(kn).map(function(k){return kn[k].n}).sort(function(a,b){return a.localeCompare(b,'fr')});
+  var list=Object.keys(state.aliases||{}).map(function(k){return '<div class="irow" style="align-items:center"><span style="min-width:0;overflow-wrap:anywhere">'+esc(k)+' → <b>'+esc(state.aliases[k])+'</b></span><button class="btn sm" data-act="al-del" data-k="'+esc(k)+'" aria-label="Supprimer">✕</button></div>'}).join('');
+  return '<section class="card"><h2>Ingrédients identiques</h2><p>Si deux noms désignent le même produit (ex. « baguette » et « pain à sandwich »), ils sont regroupés sur une seule ligne dans la liste de courses.</p>'+(list||'')+
+   '<div class="addbox"><input type="text" id="al_from" placeholder="Nom à regrouper (ex. Baguette)" autocomplete="off"><input type="text" id="al_to" list="alnames" placeholder="Regrouper sous (ex. Pain à sandwich)" autocomplete="off"><datalist id="alnames">'+names.map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist><button class="btn" data-act="al-add">Regrouper</button></div></section>';
+}
 function renderSettings(m){
   m.innerHTML=themeCard()+
   '<section class="card"><h2>Mes habitudes</h2><div class="two"><label class="fld">Repas par session<input type="number" id="s_target" min="1" max="99" value="'+state.target+'"></label><label class="fld">Personnes (par défaut)<input type="number" id="s_pers" min="1" max="20" value="'+state.persons+'"></label></div>'+
   '<div class="two"><label class="fld">Budget minimum (€)<input type="number" id="s_b0" min="0" value="'+state.budget[0]+'"></label><label class="fld">Budget maximum (€)<input type="number" id="s_b1" min="0" value="'+state.budget[1]+'"></label></div></section>'+
-  defaultsCard()+
+  aliasCard()+defaultsCard()+
   '<section class="card"><h2>Ordre des rayons</h2><p>Classe les rayons comme ton parcours au Leclerc de Riantec. La liste suit cet ordre.</p>'+
   state.order.map(function(r,i){return '<div class="ord"><span>'+esc(r)+'</span><span class="btns"><button class="btn sm" data-act="rup" data-i="'+i+'" aria-label="Monter '+esc(r)+'"'+(i===0?' disabled':'')+'>▲</button><button class="btn sm" data-act="rdn" data-i="'+i+'" aria-label="Descendre '+esc(r)+'"'+(i===state.order.length-1?' disabled':'')+'>▼</button></span></div>'}).join('')+
   '<button class="btn sm" data-act="rreset">Remettre l\'ordre d\'origine</button></section>'+
@@ -2376,6 +2415,11 @@ function knownIngs(){
   state.meals.forEach(function(m){m.ings.forEach(function(i){var k=norm(i.n);if(!map[k]) map[k]=i})});
   return map;
 }
+function recipeBlock(m){
+  var r=recipeOf(m);
+  if(!r||!r.length) return '<div class="recipe"><b>Recette</b><p class="rempty">Pas encore de recette. Tu peux en ajouter une avec « Modifier le texte ».</p></div>';
+  return '<div class="recipe"><b>Recette</b><ol>'+r.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol></div>';
+}
 function openMeal(id,keep){
   var m=mealById(id); if(!m) return; sheetCtx={type:'meal',id:id};
   var s=state.sel[id],p=(s&&s.p)||state.persons,f=p/(m.base||2),eid=esc(id);
@@ -2388,6 +2432,7 @@ function openMeal(id,keep){
   var opt=function(arr,sel){return arr.map(function(x){return '<option'+(x===sel?' selected':'')+'>'+esc(x)+'</option>'}).join('')};
   openSheet('<h2>'+esc(m.name)+'</h2><div class="sub" style="color:var(--muted)">'+esc(m.cat)+' · quantités pour '+p+' personne'+(p>1?'s':'')+' (pour tout le repas, pas par personne)</div>'+
    (m.note?'<div class="note">'+esc(m.note)+'</div>':'')+
+   recipeBlock(m)+
    (m.ings.length?'<div class="legend"><span><b class="vb on">✓</b> validé (ingrédient + quantité)</span><span><b class="vb"></b> à vérifier</span><span><b class="x">✕</b> retirer</span></div>':'')+
    (m.ings.some(function(i){return i.e})?'<button class="btn sm" data-act="ing-okall" data-id="'+eid+'">Tout valider</button>':'')+
    '<div>'+(rows||'<div class="irow"><span style="color:var(--muted)">'+(m.resto?'Repas au restaurant : rien à acheter. Tu peux quand même ajouter des ingrédients ci-dessous.':'Aucun ingrédient pour l\'instant.')+'</span></div>')+'</div>'+
@@ -2402,7 +2447,7 @@ function openMeal(id,keep){
 function openEditor(id){
   var m=id?mealById(id):null;
   sheetCtx={type:'edit',id:id||null};
-  var txt=m?serialize(m):'REPAS : \nCATÉGORIE : '+CATS[2]+'\nPERSONNES : 2\nNOTE : \nINGRÉDIENTS :\n- Ingrédient | 1 | pièce | Fruits et légumes | frais';
+  var txt=m?serialize(m):'REPAS : \nCATÉGORIE : '+CATS[2]+'\nPERSONNES : 2\nRECETTE :\n1. \nINGRÉDIENTS :\n- Ingrédient | 1 | pièce | Fruits et légumes | frais';
   openSheet('<h2>'+(m?'Modifier le repas':'Nouveau repas')+'</h2><p style="margin:0;color:var(--muted);font-size:13.5px">Une ligne par ingrédient : nom | quantité | unité | rayon | frais, surgelé, sec ou conserve. Un « ~ » après la quantité signale une valeur à vérifier : enlève-le quand tu l\'as confirmée. Catégories : '+CATS.join(', ')+'.</p>'+
    '<textarea id="edtxt" spellcheck="false">'+esc(txt)+'</textarea>'+
    '<div class="btns"><button class="btn primary" data-act="save-meal">Enregistrer</button>'+(m?'<button class="btn danger" data-act="del-meal" id="delBtn" data-id="'+esc(id)+'">Supprimer</button>':'')+'<button class="btn" data-act="close">Annuler</button></div>');
@@ -2521,10 +2566,12 @@ document.addEventListener('click',function(ev){
   if(a==='sync-get'){twoStep(t,'sget','Confirmer : écraser cet appareil',function(){setMsg('Récupération…');syncPull(true).then(function(){render()})});return}
   if(a==='sync-off'){sy.code='';syncSave();setMsg('');render();return}
   if(a==='theme'){applyTheme(t.dataset.th);render();return}
-  if(a==='x-add'){var xq=parseFloat(String($('x_q').value).replace(',','.'));if(!xAdd($('x_name').value,xq,$('x_u').value,$('x_r').value,$('x_s').value)){toast('Écris le nom du produit.');return}xOpen=true;save();render();toast('Ajouté à la liste');return}
+  if(a==='x-add'){var xq=parseFloat(String($('x_q').value).replace(',','.'));if(!xAdd($('x_name').value,xq,$('x_u').value,$('x_r').value,$('x_s').value)){toast('Écris le nom du produit.');return}xOpen=true;save();render();toast('Ajouté à la liste');var xn=$('x_name');if(xn) xn.focus();return}
   if(a==='x-quick'){var kx=xKnown()[t.dataset.n];if(kx){xAdd(kx.n,1,kx.u,kx.r,kx.s);xOpen=true;save();render();toast(kx.n+' ajouté')}return}
   if(a==='x-del'){state.extras=(state.extras||[]).filter(function(e){return e.id!==t.dataset.x});save();closeSheet();render();return}
   if(a==='def-all'){defAll=!defAll;render();return}
+  if(a==='al-add'){var af=norm($('al_from').value),at=($('al_to').value||'').trim();if(!af||!at||af===norm(at)){toast('Remplis les deux noms.');return}state.aliases[af]=at;save();render();toast('Regroupé');return}
+  if(a==='al-del'){delete state.aliases[t.dataset.k];save();render();return}
   if(a==='plan'){openPlan();return}
   if(a==='pl-up'||a==='pl-dn'){var i=Number(t.dataset.i),j=a==='pl-up'?i-1:i+1,pl=state.plan;if(pl[j]==null) return;var tmp=pl[i];pl[i]=pl[j];pl[j]=tmp;save();openPlan(true);return}
   if(a==='pl-png'){makePng();return}
@@ -2549,7 +2596,7 @@ document.addEventListener('click',function(ev){
     var qv=$('a_q').value.replace(',','.'),ing=parseIng([nm0,qv,$('a_u').value,$('a_r').value,$('a_s').value].join(' | '));
     if(!ing){toast('Cet ingrédient est déjà à la maison (PST).');return}
     if(qv!==''&&!isNaN(parseFloat(qv))){var st0=state.sel[id],pp=(st0&&st0.p)||state.persons;ing.q=Math.round(parseFloat(qv)/(pp/(am.base||2))*100)/100;ing.e=false}
-    am.ings.push(ing);am.edited=true;save();render();openMeal(id,true);toast(ing.n+' ajouté');return;
+    am.ings.push(ing);am.edited=true;save();render();openMeal(id,true);toast(ing.n+' ajouté');var an=$('a_name');if(an) an.focus();return;
   }
   if(a==='close'){closeSheet();return}
   if(a==='new-meal'){openNewMeal();return}
@@ -2562,7 +2609,7 @@ document.addEventListener('click',function(ev){
     nmSyncTitle();var sd=sheetCtx.draft;
     if(!sd.name.trim()){toast('Donne un nom au repas.');return}
     if(!sd.ings.length){toast('Ajoute au moins un ingrédient.');return}
-    var nm2={id:slug(sd.name),name:sd.name.trim(),cat:sd.cat,base:sd.base,note:'',ings:sd.ings.map(function(i){i.e=false;return i}),edited:true};
+    var nm2={id:slug(sd.name),name:sd.name.trim(),cat:sd.cat,base:sd.base,note:'',recipe:(sd.recipe||'').split(/\r?\n/).map(function(x){return x.replace(/^\s*\d+\s*[.)]\s*/,'').trim()}).filter(Boolean),ings:sd.ings.map(function(i){i.e=false;return i}),edited:true};
     var b0=nm2.id,n0=2;while(mealById(nm2.id)){nm2.id=b0+'-'+n0++}
     state.meals.push(nm2);save();closeSheet();render();toast('Repas ajouté');return;
   }
@@ -2681,7 +2728,7 @@ document.addEventListener('change',function(ev){
     var key=sheetCtx.key;
     if(t.id==='l_bagmin'||t.id==='l_bagsize'){
       var bn=key.split('|')[0],bmin=parseInt($('l_bagmin').value,10)||0,bsz=parseInt($('l_bagsize').value,10)||0;
-      if(bmin>0) state.bagCfg[bn]={min:bmin,size:bsz}; else delete state.bagCfg[bn];
+      if(bmin>0) state.bagCfg[bn]={min:bmin,size:bsz,word:(state.bagCfg[bn]||{}).word}; else delete state.bagCfg[bn];
       save();render();openLine(key);return;
     }
     if(t.id==='l_price'){var v=t.value.replace(',','.');if(v===''||isNaN(parseFloat(v))) delete state.prices[key]; else state.prices[key]=parseFloat(v);save();render();openLine(key);return}
@@ -2701,6 +2748,8 @@ document.addEventListener('change',function(ev){
 });
 document.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&e.target&&e.target.id==='nm_ing'){e.preventDefault();nmAdd();return}
+  if(e.key==='Enter'&&e.target&&e.target.id==='a_name'){e.preventDefault();var ab=document.querySelector('[data-act=ing-add]');if(ab) ab.click();return}
+  if(e.key==='Enter'&&e.target&&e.target.id==='x_name'){e.preventDefault();var xb=document.querySelector('[data-act=x-add]');if(xb) xb.click();return}
   if(e.key==='Escape'){closeSheet();return}
   var tg=e.target&&e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg||'')||e.ctrlKey||e.metaKey||e.altKey||$('sheet').classList.contains('on')) return;
   var tabs={'1':'meals','2':'list','3':'set'};
