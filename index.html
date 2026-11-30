@@ -380,13 +380,25 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--in
 
 /* ---------- Constantes ---------- */
 var CATS=['Pâtes et nouilles','Viandes et volailles','Plats complets et traditionnels','Burgers, tacos et sandwichs','Pizzas, tartes et bricks','Soupes, salades et entrées'];
-var RAYONS=['Épicerie salée','Épicerie sucrée','Conserves','Boissons','Hygiène et entretien','Fruits et légumes','Pain et boulangerie','Boucherie','Poissonnerie','Charcuterie traiteur','Crèmerie','Œufs','Animaux','Autre'];
+var RAYONS=['Épicerie salée','Épicerie sucrée','Conserves','Boissons','Hygiène et entretien','Fruits et légumes','Pain et boulangerie','Boucherie','Volailles','Poissonnerie','Charcuterie traiteur','Crèmerie','Œufs','Animaux','Autre'];
+/* Prix de départ (ticket E.Leclerc Riantec du 12/11/2026). Clé : nom|unité, prix par unité affichée sur la ligne. */
+var DEFP={'petits pois|paquet':1.27,'riz|g':1.75,'thon|boîte':0.99,'cornichons|pot':1.21,'farine|g':0.55,
+ 'pain a sandwich|pièce':0.65,'crevettes|paquet':5.04,'frites|paquet':1.55,'saumon|paquet':2.86,'fruits de mer|paquet':3.53,'steak hache|pièce':1.11,'pates|g':1.29,'spaghettis|g':0.88,'feuilles de lasagnes|paquet':1.72,'bouillon de legumes|boîte':1.43,'mayonnaise|pot':3.48,'lait de coco|boîte':1.49,
+ 'pain a burger|pièce':1.57,'pain kebab|pièce':1.91,'oeufs|pièce':1.9,'epinards|g':1.67,'epinards|paquet':1.67,'brocolis|g':1.77,'tomates cerises|paquet':0.99,'echalotes|pièce':0.99,'courgettes|pièce':0.4,'champignons|paquet':1.52,
+ 'avocat|pièce':1.15,'salade|pièce':0.99,'celeri|pièce':0.32,'fromage blanc|pot':1.67,'raviolis|paquet':1.84,'fromage de chevre|pièce':1.57,'ail|pièce':1.99,
+ 'fromage rape|paquet':1.42,'roquefort|pièce':2.16,'mozzarella|pièce':0.71,'beurre|paquet':1.37,'fromage a raclette|paquet':3.37,'parmesan|pot':1.19,
+ 'boursin|pot':1.29,'cheddar|paquet':2.59,'fromage en tranches|tranches':1.08,'creme fraiche|pot':1.27,'lardons|paquet':0.96,'bacon|paquet':1.29,
+ 'jambon blanc|tranches':1.94,'jambon sec|tranches':2.19,'blanc de poulet|pièce':1.22,'oignon|pièce':0.14,'concombre|pièce':1.3,'potimarron|pièce':2.49,
+ 'sauce tomate|boîte':0.84,'litiere chat|paquet':4.2,'papier toilette|paquet':4.33,'croquettes|paquet':5.76};
+var PACKS={'fromage en tranches':10,'jambon blanc':6,'jambon sec':14};
+var PIECEPACK={'pain a burger':[6,'paquet'],'pain kebab':[4,'paquet'],'oeufs':[6,'boîte']};
+var UNITNOUN={'steak hache':'steak','boeuf':'steak','steak de porc':'steak'};
 var COUNT=['pièce','paquet','pot','boîte','portion'];
 var KEY='courses.v1';
 
 /* Quantités standard pour 2 personnes : [quantité, unité, taille du paquet]. Utilisées quand une quantité est inconnue (marquées « à vérifier »). */
 var STD={
- 'pates':[200,'g',500],'spaghettis':[200,'g',500],'tagliatelles':[200,'g',500],'riz':[150,'g',1000],'semoule':[150,'g',500],
+ 'pates':[200,'g',500],'spaghettis':[200,'g',1000],'tagliatelles':[200,'g',500],'riz':[150,'g',1000],'semoule':[150,'g',500],
  'blanc de poulet':[300,'g'],'creme fraiche':[200,'ml',200],'lardons':[200,'g',200],'crevettes':[250,'g'],'fruits de mer':[250,'g'],
  'petits pois':[150,'g'],'epinards':[300,'g'],'farine':[125,'g',1000],'lait':[300,'ml',1000],'oeufs':[2,'pièce'],'thon':[1,'boîte'],
  'mayonnaise':[1,'pot'],'fromage blanc':[125,'g',500],'potimarron':[1,'pièce'],'fromage pour potimarron coulant':[1,'pièce'],
@@ -409,7 +421,7 @@ var ALIAS={'poulet':'Blanc de poulet','steak hache surgele':'Steak haché','stea
  'escalope de poulet':'Blanc de poulet','escalopes de poulet':'Blanc de poulet','filet de poulet':'Blanc de poulet','filets de poulet':'Blanc de poulet','escalopes':'Blanc de poulet',
  'pave de saumon':'Saumon','paves de saumon':'Saumon','saumon frais':'Saumon','lardon':'Lardons','frites surgelees':'Frites','riz basmati':'Riz','riz long':'Riz',
  'fromage rape':'Fromage râpé','emmental rape':'Fromage râpé','gruyere rape':'Fromage râpé','lait demi-ecreme':'Lait','beurre doux':'Beurre','beurre demi-sel':'Beurre','petit pois':'Petits pois','oeuf':'Œufs'};
-var CATFIX={'petits pois':['Conserves','conserve'],'champignons':['Conserves','conserve'],'mayonnaise':['Épicerie salée','sec'],'moutarde':['Épicerie salée','sec'],'sauce enola':['Épicerie salée','sec'],'sauce nino':['Épicerie salée','sec'],'sauce kebab':['Épicerie salée','sec'],'gnocchis':['Crèmerie','frais'],'raviolis':['Conserves','conserve']};
+var CATFIX={'petits pois':['Conserves','conserve'],'champignons':['Fruits et légumes','frais'],'mayonnaise':['Épicerie salée','sec'],'moutarde':['Épicerie salée','sec'],'sauce enola':['Épicerie salée','sec'],'sauce nino':['Épicerie salée','sec'],'sauce kebab':['Épicerie salée','sec'],'gnocchis':['Crèmerie','frais'],'raviolis':['Charcuterie traiteur','frais'],'oeufs':['Crèmerie','frais'],'pain a burger':['Épicerie salée','sec'],'pain kebab':['Épicerie salée','sec'],'pain a sandwich':['Épicerie salée','sec'],'brocolis':['Fruits et légumes','surgelé'],'blanc de poulet':['Volailles','frais'],'poulet entier':['Volailles','frais'],'magret de canard':['Volailles','frais']};
 function aliasName(n){var k=norm(n),ua=(typeof state!=='undefined'&&state.aliases)?state.aliases[k]:null;return ua||ALIAS[k]||n}
 var FRESHR={'crevettes':'Poissonnerie','fruits de mer':'Poissonnerie','saumon':'Poissonnerie','steak hache':'Boucherie','epinards':'Fruits et légumes','petits pois':'Fruits et légumes','brocolis':'Fruits et légumes','frites':'Fruits et légumes'};
 
@@ -2051,7 +2063,12 @@ function initInner(){
   applyGpt();
   state.meals.forEach(function(m){if(CATS.indexOf(m.cat)<0) m.cat=matchCat(m.cat)});
   state.tab='meals';
-  var allFix=(state.fixv||0)<2;state.meals.forEach(function(m){if(!allFix&&m.edited) return;m.ings.forEach(function(g){var f=CATFIX[norm(aliasName(g.n))];if(f){g.r=f[0];g.s=f[1]}})});state.fixv=2;
+  if((state.fixv||0)<4){state.meals.forEach(function(m){m.ings.forEach(function(g){var k=norm(g.n);
+    if(k==='champignons'&&g.u==='boîte') g.u='paquet';
+    if(k==='brocolis'&&g.u==='pièce'){g.q=Math.round(400*g.q);g.u='g';g.pk=900}
+    if(k==='spaghettis'&&g.u==='g') g.pk=1000})});
+    if(state.bagCfg.echalotes&&state.bagCfg.echalotes.min===5) state.bagCfg.echalotes={min:1,size:0}}
+  var allFix=(state.fixv||0)<4;state.meals.forEach(function(m){if(!allFix&&m.edited) return;m.ings.forEach(function(g){var f=CATFIX[norm(aliasName(g.n))];if(f){g.r=f[0];g.s=f[1]}})});state.fixv=4;
   save();
 }
 
@@ -2094,12 +2111,16 @@ function finish(l){
   if(l.u==='pièce'&&bc&&bc.min>0&&l.tot>=bc.min-1e-6){l.adj=state.adj[l.key]||0;var nb=Math.max(1,(bc.size>0?Math.ceil(t/bc.size):1)+l.adj);var bw=bc.word||'sachet';l.text=l.name+' x'+nb+' '+bw+(nb>1?'s':'');l.pq=nb;l.pu='le sachet';l.bag=true;}
   else if(l.u==='g'&&WEIGHED.test(norm(l.name))){l.adj=state.adj[l.key]||0;var pk0=l.pk||500;var np=Math.max(1,Math.ceil(t/pk0)+l.adj);var wg=Math.ceil(l.tot/5-1e-9)*5;l.text=l.name+' '+(wg>=1000?fr(wg/1000,2)+' kg':wg+' g')+' (x'+np+')';l.pq=np;l.pu="le paquet";}
   else if(l.pk&&(l.u==='g'||l.u==='ml')){l.adj=state.adj[l.key]||0;l.packs=Math.max(1,Math.ceil(t/l.pk)+l.adj);l.text=l.name+' x'+l.packs;l.pq=l.packs;l.pu="l'unité";}
+  else if(l.u==='pièce'&&PIECEPACK[norm(l.name)]){l.adj=state.adj[l.key]||0;var pp0=PIECEPACK[norm(l.name)],npp=Math.max(1,Math.ceil(t/pp0[0])+l.adj);l.text=l.name+' x'+npp+' '+pp0[1]+(npp>1?'s':'');l.pq=npp;l.pu=(pp0[1]==='boîte'?'la ':'le ')+pp0[1];}
+  else if(l.u==='pièce'&&UNITNOUN[norm(l.name)]){l.adj=state.adj[l.key]||0;var cs=Math.max(1,Math.ceil(t)+l.adj);l.text=l.name+' '+cs+' '+UNITNOUN[norm(l.name)]+(cs>1?'s':'');l.pq=cs;l.pu="l'unité";}
   else if(COUNT.indexOf(l.u)>=0){l.adj=state.adj[l.key]||0;var c=Math.max(1,Math.ceil(t)+l.adj);l.text=l.name+' x'+c;l.pq=c;l.pu="l'unité";}
+  else if(l.u==='tranches'&&PACKS[norm(l.name)]){l.adj=state.adj[l.key]||0;var np2=Math.max(1,Math.ceil(t/PACKS[norm(l.name)])+l.adj);l.text=l.name+' x'+np2+(np2>1?' paquets':' paquet');l.pq=np2;l.pu='le paquet';}
   else if(l.u==='tranches'){l.adj=state.adj[l.key]||0;var c2=Math.max(1,Math.ceil(t)+l.adj);l.text=l.name+' '+c2+' tranches';l.pq=c2;l.pu='la tranche';}
   else if(l.u==='g'){l.adj=state.adj[l.key]||0;var g=Math.max(5,Math.ceil(l.tot/5-1e-9)*5+l.adj*100);l.text=l.name+' '+(g>=1000?fr(g/1000,2)+' kg':g+' g');l.pq=g/1000;l.pu='le kg';}
   else if(l.u==='ml'){l.adj=state.adj[l.key]||0;var v=Math.max(5,Math.ceil(l.tot/5-1e-9)*5+l.adj*100);l.text=l.name+' '+(v>=1000?fr(v/1000,2)+' L':v+' ml');l.pq=v/1000;l.pu='le litre';}
   else {l.adj=state.adj[l.key]||0;var c3=Math.max(1,Math.ceil(t)+l.adj);l.text=l.name+' x'+c3;l.pq=c3;l.pu="l'unité";}
   var p=state.prices[l.key];
+  if(p==null||p===''){var dp=DEFP[norm(l.name)+'|'+l.u];if(dp!=null) p=dp}
   l.price=(p!=null&&p!=='')?Number(p):null;
   l.cost=l.price!=null?l.price*l.pq:null;
 }
