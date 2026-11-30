@@ -348,6 +348,13 @@ nav .logo{display:none}
 .recipe .rempty{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
 #nm_rec{min-height:110px;font-family:inherit;font-size:15px}
 .band.cartb{opacity:.85;margin-top:18px}
+details.acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary h2{margin:0!important;padding:0!important;font-size:17px}
+details.acc{padding-top:6px;padding-bottom:6px}
+details.acc>summary::after{content:'›';font-size:24px;color:var(--muted);transform:rotate(90deg);transition:transform .15s}
+details.acc[open]>summary::after{transform:rotate(-90deg)}
+details.acc[open]>summary{margin-bottom:10px}
 .iname{display:flex;align-items:center;gap:10px;min-width:0}
 .vb{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--muted);background:transparent;color:#fff;font-size:15px;font-weight:700;line-height:1;display:inline-grid;place-items:center;padding:0;cursor:pointer;transition:background .15s,border-color .15s}
 .vb.on{background:var(--ok);border-color:var(--ok)}
@@ -399,7 +406,7 @@ var KEY='courses.v1';
 /* Quantités standard pour 2 personnes : [quantité, unité, taille du paquet]. Utilisées quand une quantité est inconnue (marquées « à vérifier »). */
 var STD={
  'pates':[200,'g',500],'spaghettis':[200,'g',1000],'tagliatelles':[200,'g',500],'riz':[150,'g',1000],'semoule':[150,'g',500],
- 'blanc de poulet':[300,'g'],'creme fraiche':[200,'ml',200],'lardons':[200,'g',200],'crevettes':[250,'g'],'fruits de mer':[250,'g'],
+ 'blanc de poulet':[300,'g'],'creme fraiche':[0.5,'pot'],'lardons':[200,'g',200],'crevettes':[250,'g'],'fruits de mer':[250,'g'],
  'petits pois':[150,'g'],'epinards':[300,'g'],'farine':[125,'g',1000],'lait':[300,'ml',1000],'oeufs':[2,'pièce'],'thon':[1,'boîte'],
  'mayonnaise':[1,'pot'],'fromage blanc':[125,'g',500],'potimarron':[1,'pièce'],'fromage pour potimarron coulant':[1,'pièce'],
  'roquefort':[100,'g'],'cheddar en tranches':[4,'tranches'],'salade':[1,'pièce'],'bacon':[4,'tranches'],'oignon':[1,'pièce'],
@@ -2063,12 +2070,17 @@ function initInner(){
   applyGpt();
   state.meals.forEach(function(m){if(CATS.indexOf(m.cat)<0) m.cat=matchCat(m.cat)});
   state.tab='meals';
-  if((state.fixv||0)<4){state.meals.forEach(function(m){m.ings.forEach(function(g){var k=norm(g.n);
+  if((state.fixv||0)<5){state.meals.forEach(function(m){m.ings.forEach(function(g){var k=norm(g.n);
+    if(k==='creme fraiche'&&g.u==='ml'){g.q=Math.round(g.q/400*100)/100;g.u='pot';g.pk=0}
+    if(k==='pommes de terre'&&g.u==='pièce'){g.q=Math.round(g.q*400);g.u='g'}
+    if(k==='pain de mie'&&g.u==='tranches'){g.q=Math.max(0.1,Math.round(g.q/20*100)/100);g.u='paquet'}
+    if(k==='nouilles chinoises'&&g.u==='paquet'){g.q=Math.round(g.q*250);g.u='g'}
+    if(k==='epinards'&&g.u==='paquet'){g.q=Math.round(g.q*500);g.u='g'}
     if(k==='champignons'&&g.u==='boîte') g.u='paquet';
     if(k==='brocolis'&&g.u==='pièce'){g.q=Math.round(400*g.q);g.u='g';g.pk=900}
     if(k==='spaghettis'&&g.u==='g') g.pk=1000})});
     if(state.bagCfg.echalotes&&state.bagCfg.echalotes.min===5) state.bagCfg.echalotes={min:1,size:0}}
-  var allFix=(state.fixv||0)<4;state.meals.forEach(function(m){if(!allFix&&m.edited) return;m.ings.forEach(function(g){var f=CATFIX[norm(aliasName(g.n))];if(f){g.r=f[0];g.s=f[1]}})});state.fixv=4;
+  var allFix=(state.fixv||0)<5;state.meals.forEach(function(m){if(!allFix&&m.edited) return;m.ings.forEach(function(g){var f=CATFIX[norm(aliasName(g.n))];if(f){g.r=f[0];g.s=f[1]}})});state.fixv=5;
   save();
 }
 
@@ -2081,7 +2093,7 @@ function buildList(){
     var m=mealById(id); if(!m) return; var f=mealFactor(id);
     m.ings.forEach(function(ing,idx){
       var st=effState(ing),nmA=aliasName(ing.n);
-      var key=norm(nmA)+'|'+st+'|'+ing.u;
+      var key=norm(nmA)+'|'+st+'|'+(COUNT.indexOf(ing.u)>=0&&!PIECEPACK[norm(nmA)]&&!UNITNOUN[norm(nmA)]?'#':ing.u);
       var ln=lines[key]||(lines[key]={key:key,name:nmA,st:st,u:ing.u,r:ing.r,tot:0,pk:0,est:false,contrib:[],orig:ing.s});
       ln.tot+=ing.q*f; if(ing.e) ln.est=true;
       ln.contrib.push({id:id,idx:idx,q:ing.q*f,f:f,meal:m.name});
@@ -2316,6 +2328,8 @@ function lineRow(l){
 /* Réglages */
 
 /* ---------- Quantités par défaut ---------- */
+var accOpen={};
+document.addEventListener('toggle',function(ev){var d=ev.target;if(d&&d.dataset&&d.dataset.acc!=null) accOpen[d.dataset.acc]=d.open},true);
 var DEFUNITS=['g','ml','pièce','paquet','boîte','pot','tranches','portion'];
 function defFor(k,ing){
   var d=state.defs&&state.defs[k];if(d) return {q:d.q,u:d.u,own:true};
@@ -2349,13 +2363,13 @@ function setDefault(k,q,u){
 
 /* ---------- Nouveau repas : formulaire guidé ---------- */
 function knownFull(k){
-  for(var i=0;i<state.meals.length;i++){var m=state.meals[i];for(var j=0;j<m.ings.length;j++){var g=m.ings[j];if(norm(g.n)===k) return {n:g.n,q:Math.round(g.q*2/(m.base||2)*100)/100,u:g.u,r:g.r,s:g.s}}}
+  for(var i=0;i<state.meals.length;i++){var m=state.meals[i];for(var j=0;j<m.ings.length;j++){var g=m.ings[j];if(norm(g.n)===k) return {n:g.n,q:Math.round(g.q*2/(m.base||2)*100)/100,u:g.u,r:g.r,s:g.s,pk:g.pk||0}}}
   return null;
 }
 function draftIng(name){
   var ing=parseIng(name+' |  |  |  | '); if(!ing) return null;
-  var k=norm(ing.n),hasDef=(state.defs&&state.defs[k])||STD[k],kf=knownFull(k);
-  if(kf){ing.r=kf.r;ing.s=kf.s;if(!hasDef){ing.q=kf.q;ing.u=kf.u}}
+  var k=norm(ing.n),hasDef=(state.defs&&state.defs[k]),kf=knownFull(k);
+  if(kf){ing.r=kf.r;ing.s=kf.s;if(!hasDef){ing.q=kf.q;ing.u=kf.u;ing.pk=kf.pk}}
   var cf=CATFIX[k];if(cf&&!kf){ing.r=cf[0];ing.s=cf[1]}
   ing.e=false;
   return ing;
@@ -2403,7 +2417,7 @@ function aliasCard(){
    '<div class="addbox"><input type="text" id="al_from" placeholder="Nom à regrouper (ex. Baguette)" autocomplete="off"><input type="text" id="al_to" list="alnames" placeholder="Regrouper sous (ex. Pain à sandwich)" autocomplete="off"><datalist id="alnames">'+names.map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist><button class="btn" data-act="al-add">Regrouper</button></div></section>';
 }
 function renderSettings(m){
-  m.innerHTML=themeCard()+
+  var htm=themeCard()+
   '<section class="card"><h2>Mes habitudes</h2><div class="two"><label class="fld">Repas par session<input type="number" id="s_target" min="1" max="99" value="'+state.target+'"></label><label class="fld">Personnes (par défaut)<input type="number" id="s_pers" min="1" max="20" value="'+state.persons+'"></label></div>'+
   '<div class="two"><label class="fld">Budget minimum (€)<input type="number" id="s_b0" min="0" value="'+state.budget[0]+'"></label><label class="fld">Budget maximum (€)<input type="number" id="s_b1" min="0" value="'+state.budget[1]+'"></label></div></section>'+
   aliasCard()+defaultsCard()+
@@ -2416,6 +2430,8 @@ function renderSettings(m){
   '<section class="card"><h2>Sauvegarde</h2><p>Tout est enregistré sur cet appareil. Copie la sauvegarde pour la garder ou la passer d\'un appareil à l\'autre.</p><div class="btns"><button class="btn" data-act="backup">Copier la sauvegarde</button><button class="btn" data-act="restore-open">Restaurer</button></div></section>'+
   (state.deleted.length?'<section class="card"><h2>Repas supprimés</h2><p>'+state.deleted.length+' repas supprimé'+(state.deleted.length>1?'s':'')+'. Tu peux les remettre dans l\'appli.</p><div class="btns"><button class="btn" data-act="undelete">Restaurer les repas supprimés</button></div></section>':'')+
   '<section class="card"><h2>Tout effacer</h2><p>Supprime tes repas modifiés, tes prix et tes réglages sur cet appareil.</p><div class="btns"><button class="btn danger" data-act="wipe" id="wipeBtn">Réinitialiser l\'appli</button></div></section>';
+  htm=htm.replace(/<section class="card([^"]*)"><h2>(.*?)<\/h2>/g,function(_,c,t){return '<details class="card acc'+c+'"'+(accOpen[t]?' open':'')+' data-acc="'+t.replace(/"/g,'')+'"><summary><h2>'+t+'</h2></summary>'}).replace(/<\/section>/g,'</details>');
+  m.innerHTML=htm;
 }
 
 /* Feuilles */
