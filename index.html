@@ -386,7 +386,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--in
 'use strict';
 
 /* ---------- Constantes ---------- */
-var CATS=['Pâtes et nouilles','Viandes et volailles','Plats complets et traditionnels','Burgers, tacos et sandwichs','Pizzas, tartes et bricks','Soupes, salades et entrées'];
+var CATS=['Pâtes et nouilles','Viandes et volailles','Plats complets et traditionnels','Burgers, tacos et sandwichs','Pizzas, tartes et bricks','Soupes, salades et entrées','Végétarien'];
 var RAYONS=['Épicerie salée','Épicerie sucrée','Conserves','Boissons','Hygiène et entretien','Fruits et légumes','Pain et boulangerie','Boucherie','Volailles','Poissonnerie','Charcuterie traiteur','Crèmerie','Œufs','Animaux','Autre'];
 /* Prix de départ (ticket E.Leclerc Riantec du 12/11/2026). Clé : nom|unité, prix par unité affichée sur la ligne. */
 var DEFP={'petits pois|paquet':1.27,'riz|g':1.75,'thon|boîte':0.99,'cornichons|pot':1.21,'farine|g':0.55,
@@ -1843,6 +1843,7 @@ function matchRayon(s){
 function matchCat(s){
   var n=norm(s);
   for(var i=0;i<CATS.length;i++){ if(norm(CATS[i])===n) return CATS[i]; }
+  if(/vegetarien|vegan|vege/.test(n)) return CATS[6];
   if(/rapide|sandwich|burger|taco|wrap|kebab/.test(n)) return CATS[3];
   if(/pizza|tarte|brick/.test(n)) return CATS[4];
   if(/soupe|salade|entree/.test(n)) return CATS[5];
@@ -2090,6 +2091,7 @@ function initInner(){
     })});
     if(!state.defs.pates) state.defs.pates={q:200,u:'g'};
     state.fixv6=1}
+  state.q='';
   save();
 }
 
@@ -2250,7 +2252,7 @@ function renderMeals(m){
   var cats=['Tous'].concat(CATS.filter(function(c){return counts[c]}));
   var nsel=state.meals.filter(function(x){return state.sel[x.id]}).length,nchk=state.meals.filter(needsCheck).length;
   var flts=[['all','Tous',null],['sel','Sélectionnés',nsel],['chk','À vérifier',nchk]];
-  m.innerHTML='<div class="mealtop"><button class="btn" data-act="new-meal">+ Ajouter un nouveau repas</button></div><div class="tools"><input type="search" id="q" placeholder="Rechercher un repas ou un ingrédient" value="'+esc(state.q)+'" aria-label="Rechercher">'+
+  m.innerHTML='<div class="mealtop"><button class="btn" data-act="new-meal">+ Ajouter un nouveau repas</button></div><div class="tools"><input type="search" id="q" placeholder="Rechercher un repas ou un ingrédient" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="rech-repas" value="'+esc(state.q)+'" aria-label="Rechercher">'+
    '<select id="catSel" class="catsel" aria-label="Catégorie">'+cats.map(function(c){return '<option value="'+esc(c)+'"'+(state.cat===c?' selected':'')+'>'+(c==='Tous'?'Toutes les catégories':esc(c))+' ('+counts[c]+')</option>'}).join('')+'</select>'+
    '<div class="chips" role="group" aria-label="Filtre">'+flts.map(function(f){return '<button class="chip" data-act="flt" data-f="'+f[0]+'" aria-pressed="'+(state.flt===f[0])+'">'+f[1]+(f[2]!=null?'<small>('+f[2]+')</small>':'')+'</button>'}).join('')+'</div></div>'+
    '<div id="mealList"></div>';
