@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Courses"><meta name="theme-color" content="#0c7566"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Courses"><meta name="theme-color" content="#0c7566"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <title>Mes courses</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -337,6 +337,18 @@ nav .logo{display:none}
 #sheetIn .ning-f label.wide{grid-column:1/-1}
 #sheetIn .ning-f input,#sheetIn .ning-f select{width:100%;min-width:0}
 #sheetIn .nadd{border-top:1px solid var(--line);padding-top:20px}
+#sheetIn .sugg{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+#sheetIn .chip2{border:1px solid var(--line);background:var(--surface-solid,transparent);color:inherit;border-radius:999px;padding:9px 14px;font-size:14.5px;min-height:40px;cursor:pointer}
+#sheetIn .chip2.new{border-color:var(--accent,currentColor);font-weight:600}
+#sheetIn .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+#sheetIn .seg button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:10px;padding:9px 2px;font-size:13.5px;min-height:40px;cursor:pointer}
+#sheetIn .seg button.on{background:var(--accent,#0f766e);color:var(--accent-ink,#fff);border-color:transparent;font-weight:600}
+#sheetIn .rl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);margin-top:10px}
+#sheetIn .rl select{width:100%}
+#sheetIn .nrow{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+#sheetIn .nrow select{flex:1;min-width:0}
+#sheetIn .nadd2{margin-bottom:12px}
+#sheetIn textarea{width:100%}
 #sheetIn .nfoot{margin-top:8px}
 #sheetIn .nlink{margin-top:14px;align-self:flex-start;opacity:.8}
 .mealtop{margin:20px 0 22px}
@@ -369,6 +381,63 @@ details.addx summary{font-weight:600}
 details.addx .addbox{margin-top:8px}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Animations, pas de zoom, mode magasin ===== */
+html,body{overscroll-behavior:none;overflow-x:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body.noscroll{overflow:hidden}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}.btn{min-height:44px}}
+.back{display:block!important;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
+.back.on{opacity:1;visibility:visible;transition-delay:0s}
+.sheet{display:block!important;opacity:0;visibility:hidden;translate:0 32px;transition:translate .38s cubic-bezier(.2,.8,.2,1),opacity .25s ease,visibility 0s linear .38s}
+.sheet.on{opacity:1;visibility:visible;translate:0 0;transition-delay:0s}
+.toast{display:block!important;opacity:0;visibility:hidden;translate:0 14px;transition:translate .3s cubic-bezier(.2,.8,.2,1),opacity .2s ease,visibility 0s linear .3s}
+.toast.on{opacity:1;visibility:visible;translate:0 0;transition-delay:0s}
+.toast .undo{margin-left:8px;border:0;background:transparent;color:var(--accent2,#41c9b1);font-weight:700;font-size:inherit;padding:2px 4px;cursor:pointer;text-decoration:underline}
+@keyframes rise{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+@keyframes pop{0%{scale:.85}60%{scale:1.1}100%{scale:1}}
+#main.tabin>*{animation:rise .38s cubic-bezier(.2,.8,.2,1) both}
+#main.tabin>*:nth-child(2){animation-delay:.04s}#main.tabin>*:nth-child(3){animation-delay:.08s}
+details.acc[open]>*:not(summary){animation:rise .3s cubic-bezier(.2,.8,.2,1) both}
+.btn,.chip,.add,.stepper button,.cb,.more,.arr button,.tmp,.sc,.srow,.mc{transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,scale .14s ease,opacity .25s ease}
+.btn:active,.chip:active,.add:active,.stepper button:active,.more:active,.arr button:active,.sc:active{scale:.94}
+.mc:active{scale:.985}
+.cb{transition:background-color .2s,border-color .2s,scale .2s}
+.ln.done .cb{animation:pop .3s ease}
+.ln{transition:opacity .25s ease}
+.shopbtn{width:100%;margin-top:10px}
+/* mode magasin */
+.shop{position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:calc(15px*var(--z,1));visibility:hidden;opacity:0;translate:0 24px;transition:translate .38s cubic-bezier(.2,.8,.2,1),opacity .25s ease,visibility 0s linear .38s;padding-bottom:calc(5.6em + env(safe-area-inset-bottom,0px))}
+.shop.on{visibility:visible;opacity:1;translate:0 0;transition-delay:0s}
+.shop>*{max-width:720px;margin-left:auto;margin-right:auto}
+.shead{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:calc(env(safe-area-inset-top,0px) + .9em) 1em .6em}
+.srow1{display:flex;align-items:center;gap:.6em}
+.srow1>b{font-size:1.5em;letter-spacing:-.01em;flex:1}
+.zoomc{display:flex;align-items:center;gap:.2em;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:.15em}
+.zoomc button{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;min-width:2.2em;height:2.2em;border-radius:99px;cursor:pointer}
+.zoomc button:active{background:var(--tint)}
+.zlab{font-size:.8em;color:var(--muted);min-width:3em;text-align:center}
+.sx{border:0;background:var(--ink);color:var(--bg);font:inherit;font-weight:600;border-radius:99px;padding:.5em 1em;cursor:pointer}
+.chipsr{display:flex;gap:.45em;overflow-x:auto;margin-top:.7em;padding-bottom:.2em;scrollbar-width:none}
+.chipsr::-webkit-scrollbar{display:none}
+.sc{flex:none;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;font-size:.88em;font-weight:600;border-radius:99px;padding:.45em .9em;cursor:pointer}
+.sc i{font-style:normal;opacity:.55;margin-left:.2em}
+.scard{margin:.2em 1em .8em;background:var(--surface);border-radius:1.1em;box-shadow:var(--shadow);overflow:hidden;scroll-margin-top:6.4em}
+.scard h3{display:flex;align-items:center;gap:.5em;margin:0;padding:.8em 1em .3em;font-size:.82em;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.scard h3 em{font-style:normal;font-size:.9em;background:var(--tint);border-radius:99px;padding:.05em .6em;letter-spacing:0;text-transform:none}
+.scard h3 span{margin-left:auto;color:var(--muted);font-weight:500}
+.srow{width:100%;display:flex;align-items:center;gap:.8em;padding:.65em 1em;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.scard h3+.srow{border-top:0}
+.sck{flex:none;width:1.45em;height:1.45em;border-radius:50%;border:1.5px solid var(--muted);display:grid;place-items:center;transition:background-color .2s,border-color .2s,scale .2s}
+.srow.done .sck{background:var(--accent);border-color:var(--accent);animation:pop .3s ease}
+.srow.done .sck::after{content:"";width:.35em;height:.65em;border:solid var(--accent-ink);border-width:0 2px 2px 0;rotate:45deg;translate:0 -.06em}
+.snm{flex:1;font-size:1.03em;font-weight:550}
+.sq{font-size:.86em;font-weight:600;color:var(--accent);background:var(--tint);border-radius:.55em;padding:.2em .6em;white-space:nowrap}
+.srow.done{opacity:.42}.srow.done .snm{text-decoration:line-through}
+.sbar{position:fixed;left:.8em;right:.8em;bottom:calc(.9em + env(safe-area-inset-bottom,0px));max-width:696px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:1.1em;padding:.7em 1em;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:3}
+.sbar b{font-size:.95em}
+.pb{height:.3em;background:rgba(255,255,255,.22);border-radius:9px;margin-top:.5em;overflow:hidden}
+.pb i{display:block;height:100%;background:var(--accent2,#41c9b1);border-radius:9px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
 <div class="wrap">
@@ -2083,6 +2152,7 @@ function initInner(){
     if(k==='spaghettis'&&g.u==='g') g.pk=1000})});
     if(state.bagCfg.echalotes&&state.bagCfg.echalotes.min===5) state.bagCfg.echalotes={min:1,size:0}}
   var allFix=(state.fixv||0)<5;state.meals.forEach(function(m){if(!allFix&&m.edited) return;m.ings.forEach(function(g){var f=CATFIX[norm(aliasName(g.n))];if(f){g.r=f[0];g.s=f[1]}})});state.fixv=5;
+  state.imem=state.imem||{};
   if((state.fixv6||0)<1){
     state.meals.forEach(function(m){m.ings.forEach(function(g){var k=norm(g.n);
       if(k==='pate a pizza'&&g.u==='g'){g.n='Pâtes';m.edited=true}
@@ -2191,6 +2261,7 @@ function renderTop(){
   if(tab==='meals'){
     var rest=Math.max(0,state.target-n);
     h+='<div class="pcard"><div class="pc-row"><span class="pc-big">'+n+'<small> / '+state.target+' repas</small></span><span class="pc-sub">'+(rest?rest+' à choisir':'Planning complet')+'</span></div><div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+    if(n>0) h+='<button class="btn primary shopbtn" data-act="shop-open">Faire les courses (mode magasin)</button>';
   }
   $('top').innerHTML=h;
   renderPanel(n,pct);
@@ -2209,10 +2280,13 @@ function renderNav(){
     return '<button data-act="tab" data-t="'+t[0]+'"'+(state.tab===t[0]?' aria-current="page"':'')+'>'+IC[t[0]]+'<span class="lb">'+t[1]+'</span>'+(t[0]==='list'&&left?'<span class="badge">'+left+'</span>':'')+'</button>';
   }).join('');
 }
+var lastTab=null;
 function render(){
+  if(lastTab!==null&&lastTab!==state.tab){var mm=$('main');if(mm){mm.classList.remove('tabin');void mm.offsetWidth;mm.classList.add('tabin');setTimeout(function(){mm.classList.remove('tabin')},450)}}
+  lastTab=state.tab;
   document.body.setAttribute('data-tab',state.tab);
   renderTop();renderNav();
-  var m=$('main');m.className=state.tab;
+  var m=$('main');m.className=state.tab+(m.classList.contains('tabin')?' tabin':'');
   if(state.tab==='meals') renderMeals(m);
   else if(state.tab==='list') renderList(m);
   else renderSettings(m);
@@ -2226,16 +2300,23 @@ function mealsFiltered(){
     if(state.flt==='sel'&&!state.sel[m.id]) return false;
     if(state.flt==='chk'&&!needsCheck(m)) return false;
     if(!q) return true;
-    return norm(m.name).indexOf(q)>=0||m.ings.some(function(i){return norm(i.n).indexOf(q)>=0});
+    var terms=q.split(/[,+]+/).map(function(x){return x.trim()}).filter(Boolean);
+    return terms.every(function(t){return norm(m.name).indexOf(t)>=0||m.ings.some(function(i){return norm(i.n).indexOf(t)>=0})});
   }).sort(function(a,b){return a.name.localeCompare(b.name,'fr')});
 }
 function needsCheck(m){return !!m.note||m.ings.some(function(i){return i.e})}
+function mealHit(m){
+  var q=norm(state.q||'');if(!q) return '';
+  var terms=q.split(/[,+]+/).map(function(x){return x.trim()}).filter(Boolean),out=[];
+  terms.forEach(function(t){var g=m.ings.filter(function(i){return norm(i.n).indexOf(t)>=0})[0];if(g&&norm(m.name).indexOf(t)<0) out.push(g.n.toLowerCase())});
+  return out.join(', ');
+}
 function mealCard(m){
   var s=state.sel[m.id],id=esc(m.id);
   var ctl=s?'<div class="stepper"><button data-act="dec" data-id="'+id+'" aria-label="Retirer">−</button><span>'+s.n+'</span><button data-act="inc" data-id="'+id+'" aria-label="Ajouter">+</button></div>'
            :'<button class="add" data-act="inc" data-id="'+id+'" aria-label="Choisir '+esc(m.name)+'">+</button>';
   var pill=(m.resto&&!m.ings.length)?'<span class="pill p-c">Restaurant</span>':m.note?'<span class="pill p-w">Incomplet</span>':(needsCheck(m)?'<span class="pill p-c">À vérifier</span>':'<span class="pill p-o">Complet ✓</span>');
-  return '<div class="mc'+(s?' sel':'')+'" data-act="open-meal" data-id="'+id+'"><div class="mtx"><div class="tt">'+esc(m.name)+'</div><div class="mrow"><span class="sub">'+((m.resto&&!m.ings.length)?'Rien à acheter':m.ings.length+' ingrédient'+(m.ings.length>1?'s':''))+'</span>'+pill+'</div></div><div class="ctl">'+ctl+'</div></div>';
+  return '<div class="mc'+(s?' sel':'')+'" tabindex="0" data-act="open-meal" data-id="'+id+'"><div class="mtx"><div class="tt">'+esc(m.name)+'</div><div class="mrow"><span class="sub">'+((m.resto&&!m.ings.length)?'Rien à acheter':m.ings.length+' ingrédient'+(m.ings.length>1?'s':''))+(mealHit(m)?' · contient '+esc(mealHit(m)):'')+'</span>'+pill+'</div></div><div class="ctl">'+ctl+'</div></div>';
 }
 function renderMealList(){
   var arr=mealsFiltered(),box=$('mealList');
@@ -2252,7 +2333,7 @@ function renderMeals(m){
   var cats=['Tous'].concat(CATS.filter(function(c){return counts[c]}));
   var nsel=state.meals.filter(function(x){return state.sel[x.id]}).length,nchk=state.meals.filter(needsCheck).length;
   var flts=[['all','Tous',null],['sel','Sélectionnés',nsel],['chk','À vérifier',nchk]];
-  m.innerHTML='<div class="mealtop"><button class="btn" data-act="new-meal">+ Ajouter un nouveau repas</button></div><div class="tools"><input type="search" id="q" placeholder="Rechercher un repas ou un ingrédient" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="rech-repas" value="'+esc(state.q)+'" aria-label="Rechercher">'+
+  m.innerHTML='<div class="mealtop"><button class="btn" data-act="new-meal">+ Ajouter un nouveau repas</button></div><div class="tools"><input type="search" id="q" placeholder="Repas ou ingrédients" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="rech-repas" value="'+esc(state.q)+'" aria-label="Rechercher">'+
    '<select id="catSel" class="catsel" aria-label="Catégorie">'+cats.map(function(c){return '<option value="'+esc(c)+'"'+(state.cat===c?' selected':'')+'>'+(c==='Tous'?'Toutes les catégories':esc(c))+' ('+counts[c]+')</option>'}).join('')+'</select>'+
    '<div class="chips" role="group" aria-label="Filtre">'+flts.map(function(f){return '<button class="chip" data-act="flt" data-f="'+f[0]+'" aria-pressed="'+(state.flt===f[0])+'">'+f[1]+(f[2]!=null?'<small>('+f[2]+')</small>':'')+'</button>'}).join('')+'</div></div>'+
    '<div id="mealList"></div>';
@@ -2270,6 +2351,7 @@ function xKnown(){
   Object.keys(state.xknown||{}).forEach(function(n){k[n]=state.xknown[n]});
   return k;
 }
+function carryLater(){(state.later||[]).forEach(function(x){xAdd(x.n,x.q,x.u,x.r,x.s)});state.later=[]}
 function xAdd(n,q,u,r,s){
   n=(n||'').trim();if(!n) return false;
   q=(q>0)?q:1;
@@ -2309,9 +2391,9 @@ function renderList(m){
    '<div class="sub">'+(unk?(unk+' ligne'+(unk>1?'s':'')+' sans prix : estimation partielle. '):'')+status+'</div>'+
    '<div class="range" aria-hidden="true"><div class="zone" style="left:'+zoneL+'%;width:'+zoneW+'%"></div><div class="fill'+(known>b[1]?' over':'')+'" style="width:'+fill+'%"></div></div>'+
    '<div class="sub">'+done+' / '+active.length+' produits dans le caddie</div>'+
-   '<div class="btns" style="margin-top:12px"><button class="btn primary" data-act="copy">Copier la liste</button><button class="btn" data-act="plan">Planning (PNG)</button><button class="btn" data-act="reset" id="resetBtn">Nouvelle liste</button></div></section>';
+   '<div class="btns" style="margin-top:12px"><button class="btn primary" data-act="shop-open">Mode magasin</button><button class="btn" data-act="copy">Copier la liste</button><button class="btn" data-act="share">Partager</button><button class="btn" data-act="plan">Planning en image</button><button class="btn" data-act="reset" id="resetBtn">Recommencer à zéro</button></div></section>';
   html+=addBox();
-  var cart=active.filter(function(l){return state.checked[l.key]});
+  var cart=active.filter(function(l){return state.checked[l.key]}).sort(function(a,b){return (Number(state.checked[b.key])||0)-(Number(state.checked[a.key])||0)});
   var todo=arr.filter(function(l){return !state.checked[l.key]});
   groups(todo).forEach(function(g){
     html+='<div class="band'+(g.temp===2?' f2':'')+'"><h2>'+g.title+'</h2><span>'+g.count+' produit'+(g.count>1?'s':'')+'</span></div>';
@@ -2321,12 +2403,18 @@ function renderList(m){
     });
   });
   if(cart.length){
-    html+='<div class="band cartb"><h2>Dans le caddie</h2><span>'+cart.length+' produit'+(cart.length>1?'s':'')+'</span></div>';
+    html+='<div class="band cartb"><h2>Dans le caddie</h2><span>'+cart.length+' produit'+(cart.length>1?'s':'')+' · le dernier coché est en haut</span></div>';
     cart.forEach(function(l){html+=lineRow(l)});
   }
   if(stocked.length){
     html+='<details class="stock"><summary>Déjà à la maison ('+stocked.length+')</summary>'+stocked.map(function(l){
       return '<div class="ln"><div class="lt"><span class="nm">'+esc(l.text)+'</span></div><button class="btn sm" data-act="unstock" data-key="'+esc(l.key)+'">Remettre</button></div>';
+    }).join('')+'</details>';
+  }
+  var lat=state.later||[];
+  if(lat.length){
+    html+='<details class="stock"><summary>Pour la prochaine fois ('+lat.length+')</summary><p class="nhint" style="margin:8px 0">Ces produits seront ajoutés tout seuls à ta prochaine liste, quand tu appuieras sur « Nouvelle liste ».</p>'+lat.map(function(x,i){
+      return '<div class="ln"><div class="lt"><span class="nm">'+esc(x.n)+' · '+x.q+' '+esc(x.u)+'</span></div><button class="btn sm" data-act="unlater" data-i="'+i+'">Annuler</button></div>';
     }).join('')+'</details>';
   }
   m.innerHTML=html;
@@ -2389,6 +2477,7 @@ function draftIng(name){
   var k=norm(ing.n),hasDef=(state.defs&&state.defs[k]),kf=knownFull(k);
   if(kf){ing.r=kf.r;ing.s=kf.s;if(!hasDef){ing.q=kf.q;ing.u=kf.u;ing.pk=kf.pk}}
   var cf=CATFIX[k];if(cf&&!kf){ing.r=cf[0];ing.s=cf[1]}
+  var im=state.imem&&state.imem[k];if(im){if(im.s) ing.s=im.s;if(im.r) ing.r=im.r}
   ing.e=false;
   return ing;
 }
@@ -2396,36 +2485,63 @@ function openNewMeal(){
   sheetCtx={type:'new',draft:{name:'',cat:(state.cat!=='Tous'&&CATS.indexOf(state.cat)>=0)?state.cat:CATS[2],base:2,ings:[]}};
   drawNew();
 }
+function nmFreq(){
+  var c={};state.meals.forEach(function(m){m.ings.forEach(function(g){var k=norm(g.n);c[k]=(c[k]||0)+1})});return c;
+}
+function nmSuggHtml(q){
+  var d=sheetCtx.draft,kn=knownIngs(),fr0=nmFreq(),inMeal={};d.ings.forEach(function(x){inMeal[norm(x.n)]=1});
+  var nq=norm(q||''),keys=Object.keys(kn).filter(function(k){return !inMeal[k]&&(!nq||k.indexOf(nq)>=0)});
+  keys.sort(function(a,b){var sa=nq&&a.indexOf(nq)===0?0:1,sb=nq&&b.indexOf(nq)===0?0:1;if(sa!==sb) return sa-sb;return (fr0[b]||0)-(fr0[a]||0)});
+  var h=keys.slice(0,nq?8:10).map(function(k){var m=state.imem&&state.imem[k]||{};return '<button class="chip2" data-act="nm-pick" data-v="'+esc(kn[k].n)+'">'+esc(kn[k].n)+'</button>'}).join('');
+  if(nq&&!kn[nq]) h=h+'<button class="chip2 new" data-act="nm-pick" data-v="'+esc(q.trim())+'">+ Ajouter « '+esc(q.trim())+' »</button>';
+  return h||'<span class="nhint">Aucune suggestion.</span>';
+}
+function nmSugg(){var e=$('nm_sugg');if(e&&sheetCtx&&sheetCtx.type==='new') e.innerHTML=nmSuggHtml(($('nm_ing')||{}).value||'')}
+var NMSTATES=[['frais','Frais'],['surgelé','Surgelé'],['sec','Sec'],['conserve','Conserve']];
 function drawNew(focusId){
-  var d=sheetCtx.draft,kn=knownIngs();
+  var d=sheetCtx.draft;
   d.recipe=d.recipe||'';
-  var names=Object.keys(kn).map(function(k){return kn[k].n}).sort(function(a,b){return a.localeCompare(b,'fr')});
   var opt=function(arr,sel){return arr.map(function(x){return '<option'+(x===sel?' selected':'')+'>'+esc(x)+'</option>'}).join('')};
   var rows=d.ings.map(function(i,ix){
     return '<div class="ning"><div class="ning-h"><b>'+esc(i.n)+'</b><button class="ning-x" data-act="nm-del" data-i="'+ix+'" aria-label="Retirer '+esc(i.n)+'">✕</button></div>'+
      '<div class="ning-f"><label>Quantité<input type="number" step="any" min="0" inputmode="decimal" data-nq="'+ix+'" value="'+i.q+'"></label>'+
-     '<label>Unité<select data-nu="'+ix+'">'+opt(DEFUNITS.concat(DEFUNITS.indexOf(i.u)<0?[i.u]:[]),i.u)+'</select></label>'+
-     '<label class="wide">Rayon<select data-nr="'+ix+'">'+opt(RAYONS,i.r)+'</select></label></div></div>';
+     '<label>Unité<select data-nu="'+ix+'">'+opt(DEFUNITS.concat(DEFUNITS.indexOf(i.u)<0?[i.u]:[]),i.u)+'</select></label></div>'+
+     '<div class="seg" role="group" aria-label="Type">'+NMSTATES.map(function(x){return '<button class="'+(i.s===x[0]?'on':'')+'" data-act="nm-st" data-i="'+ix+'" data-s="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
+     (i.s==='surgelé'?'':'<label class="rl">Rayon<select data-nr="'+ix+'">'+opt(RAYONS,i.r)+'</select></label>')+'</div>';
   }).join('');
   openSheet('<h2>Nouveau repas</h2>'+
    '<div class="nsec"><label class="nlab" for="nm_title">Nom du repas</label><input type="text" id="nm_title" placeholder="ex. Pâtes carbonara" autocomplete="off" value="'+esc(d.name)+'"></div>'+
-   '<div class="nsec"><label class="nlab" for="nm_cat">Catégorie</label><select id="nm_cat">'+opt(CATS,d.cat)+'</select></div>'+
+   '<div class="nsec nrow"><label class="nlab" for="nm_cat" style="margin:0">Catégorie</label><select id="nm_cat">'+opt(CATS,d.cat)+'</select></div>'+
    '<div class="nsec nline"><span class="nlab" style="margin:0">Nombre de personnes</span><span class="stepper"><button data-act="nm-pers" data-d="-1" aria-label="Une de moins">−</button><span>'+d.base+'</span><button data-act="nm-pers" data-d="1" aria-label="Une de plus">+</button></span></div>'+
-   '<div class="nsec"><span class="nlab">Ingrédients'+(d.ings.length?' ('+d.ings.length+')':'')+'</span>'+(rows||'<p class="nhint">Aucun ingrédient pour l\'instant.</p>')+'</div>'+
-   '<div class="nsec nadd"><label class="nlab" for="nm_ing">Ajouter un ingrédient</label><input type="text" id="nm_ing" list="nmnames" placeholder="ex. Pâtes" autocomplete="off" enterkeyhint="done"><datalist id="nmnames">'+names.map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist><p class="nhint">Le rayon et la quantité habituelle se remplissent tout seuls. Tu peux les modifier ensuite.</p><button class="btn" data-act="nm-add" style="width:100%">+ Ajouter l\'ingrédient</button></div>'+
-   '<div class="nsec"><label class="nlab" for="nm_rec">Recette (facultatif, une étape par ligne)</label><textarea id="nm_rec" rows="4" placeholder="Cuire les pâtes&#10;Faire revenir les lardons&#10;Mélanger">'+esc(d.recipe)+'</textarea></div>'+
+   '<div class="nsec nadd2"><label class="nlab" for="nm_ing">Ingrédients'+(d.ings.length?' ('+d.ings.length+')':'')+'</label><input type="text" id="nm_ing" placeholder="Tape un ingrédient (ex. brocoli)" autocomplete="off" autocorrect="off" enterkeyhint="done"><div id="nm_sugg" class="sugg">'+nmSuggHtml('')+'</div></div>'+
+   '<div class="nsec">'+rows+'</div>'+
+   '<div class="nsec"><button class="btn sm" data-act="nm-pastetoggle">'+(d.paste?'Fermer « coller un texte »':'Coller un texte (liste ou recette)')+'</button>'+
+   (d.paste?'<textarea id="nm_paste" rows="5" placeholder="200 g de pâtes&#10;1 pot de crème fraîche&#10;lardons&#10;brocoli"></textarea><button class="btn" data-act="nm-pasteadd" style="width:100%">Ajouter ces ingrédients</button><p class="nhint">Une ligne par ingrédient. La quantité est facultative. Tu corrigeras ensuite ce qui est faux.</p>':'')+'</div>'+
+   '<div class="nsec"><label class="nlab" for="nm_rec">Recette (facultatif, une étape par ligne)</label><textarea id="nm_rec" rows="3" placeholder="Cuire les pâtes&#10;Faire revenir les lardons&#10;Mélanger">'+esc(d.recipe)+'</textarea></div>'+
    '<div class="btns nfoot"><button class="btn primary" data-act="nm-save">Enregistrer le repas</button><button class="btn" data-act="close">Annuler</button></div>'+
    '<button class="btn sm nlink" data-act="edit-text-new">Mode texte (avancé)</button>',true);
   if(focusId){var e=$(focusId);if(e) e.focus()}
 }
 function nmSyncTitle(){var e=$('nm_title');if(e&&sheetCtx&&sheetCtx.draft) sheetCtx.draft.name=e.value;var r=$('nm_rec');if(r&&sheetCtx&&sheetCtx.draft) sheetCtx.draft.recipe=r.value}
-function nmAdd(){
-  nmSyncTitle();var d=sheetCtx.draft,v=($('nm_ing').value||'').trim();
-  if(!v){toast('Écris le nom de l\'ingrédient.');return}
-  var ing=draftIng(v);if(!ing){toast('Cet ingrédient est déjà à la maison (PST).');return}
-  if(d.ings.some(function(x){return norm(x.n)===norm(ing.n)})){toast(ing.n+' est déjà dans le repas.');return}
+function nmAdd(name,noRedraw){
+  nmSyncTitle();var d=sheetCtx.draft,v=(name!=null?name:($('nm_ing').value||'')).trim();
+  if(!v){toast('Écris le nom de l\'ingrédient.');return false}
+  var ing=draftIng(v);if(!ing){toast('Cet ingrédient est déjà à la maison (PST).');return false}
+  if(d.ings.some(function(x){return norm(x.n)===norm(ing.n)})){toast(ing.n+' est déjà dans le repas.');return false}
   var f=d.base/2;ing.q=Math.round(ing.q*f*100)/100;
-  d.ings.push(ing);drawNew('nm_ing');
+  d.ings.push(ing);if(!noRedraw) drawNew('nm_ing');return ing;
+}
+function nmPaste(txt){
+  var n=0;
+  String(txt||'').split(/[\n;]+/).forEach(function(l){
+    l=l.replace(/^[\s\-•*·\d]*[.)]\s+/,'').replace(/^[\s\-•*·]+/,'').trim();if(!l) return;
+    var m=l.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|gr|ml|cl|l|pots?|paquets?|bo[iî]tes?|tranches?|pi[eè]ces?|portions?)?\s*(?:de |d'|du |des |d’)?\s*(.+)$/i),q=null,u='',name=l;
+    if(m){q=parseFloat(m[1].replace(',','.'));u=normUnit(m[2]||'');name=m[3].trim()}
+    var ing=nmAdd(name,true);if(!ing) return;
+    if(q!=null){if(u==='kg'){q*=1000;u='g'}else if(u==='l'){q*=1000;u='ml'}else if(u==='cl'){q*=10;u='ml'}ing.q=q;if(u) ing.u=u;ing.pk=0}
+    n++;
+  });
+  return n;
 }
 
 function aliasCard(){
@@ -2434,17 +2550,33 @@ function aliasCard(){
   return '<section class="card"><h2>Ingrédients identiques</h2><p>Si deux noms désignent le même produit (ex. « baguette » et « pain à sandwich »), ils sont regroupés sur une seule ligne dans la liste de courses.</p>'+(list||'')+
    '<div class="addbox"><input type="text" id="al_from" placeholder="Nom à regrouper (ex. Baguette)" autocomplete="off"><input type="text" id="al_to" list="alnames" placeholder="Regrouper sous (ex. Pain à sandwich)" autocomplete="off"><datalist id="alnames">'+names.map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist><button class="btn" data-act="al-add">Regrouper</button></div></section>';
 }
+var gptWish='';
+function gptPrompt(wish){
+  var names=state.meals.map(function(m){return m.name}).sort(function(a,b){return a.localeCompare(b,'fr')});
+  return 'Tu es mon assistant pour ma liste de courses. Crée de nouveaux repas pour '+(state.persons||2)+' personnes, que je fais aux courses chez E.Leclerc.\n\n'+
+   'CE QUE JE VEUX : '+(wish&&wish.trim()?wish.trim():'[décris ici ta demande, ex. 6 repas rapides et végétariens]')+'\n\n'+
+   'RÈGLES :\n- Réponds UNIQUEMENT avec les repas au format ci-dessous, sans phrase avant ou après, sans tableau, sans gras.\n- Ne propose aucun repas déjà dans ma liste (voir plus bas).\n- Pas de sel, poivre, huile, sucre ni épices de base : je les ai déjà à la maison.\n- Quantités réalistes pour '+(state.persons||2)+' personnes.\n- Recette courte : 3 à 6 étapes numérotées.\n\n'+
+   'FORMAT EXACT (un bloc par repas, séparés par une ligne vide) :\nREPAS : Nom du repas\nCATÉGORIE : une de ces catégories : '+CATS.join(' / ')+'\nPERSONNES : '+(state.persons||2)+'\nRECETTE :\n1. première étape\n2. deuxième étape\nINGRÉDIENTS :\n- Nom | quantité | unité | rayon | état\n\n'+
+   'UNITÉS possibles : g, ml, pièce, paquet, boîte, pot, tranches, portion (jamais cl, kg ou l : convertis en g ou ml).\n'+
+   'RAYONS possibles : '+RAYONS.join(' / ')+'.\nÉTAT possible : frais / surgelé / sec / conserve.\n\n'+
+   'EXEMPLE :\nREPAS : Pâtes carbonara\nCATÉGORIE : Pâtes et nouilles\nPERSONNES : 2\nRECETTE :\n1. Cuire les pâtes.\n2. Faire revenir les lardons.\n3. Mélanger avec la crème.\nINGRÉDIENTS :\n- Pâtes | 200 | g | Épicerie salée | sec\n- Lardons | 1 | paquet | Charcuterie traiteur | frais\n- Crème fraîche | 0.5 | pot | Crèmerie | frais\n\n'+
+   'MES REPAS DÉJÀ EXISTANTS ('+names.length+') :\n'+names.join('\n');
+}
+function gptCard(){
+  return '<section class="card"><h2>Créer des repas avec ChatGPT</h2><p><b>Étape 1.</b> Écris ce que tu veux, copie le prompt, colle-le dans ChatGPT.</p><label class="fld">Ma demande<input type="text" id="gpt_wish" autocomplete="off" placeholder="ex. 6 repas végétariens rapides" value="'+esc(gptWish)+'"></label><div class="btns" style="margin-top:10px"><button class="btn primary" data-act="gpt-copy">Copier le prompt</button></div><p style="margin-top:10px"><b>Étape 2.</b> Copie la réponse de ChatGPT et colle-la dans « Importer des repas » juste en dessous.</p></section>';
+}
 function renderSettings(m){
   var htm=themeCard()+
   '<section class="card"><h2>Mes habitudes</h2><div class="two"><label class="fld">Repas par session<input type="number" id="s_target" min="1" max="99" value="'+state.target+'"></label><label class="fld">Personnes (par défaut)<input type="number" id="s_pers" min="1" max="20" value="'+state.persons+'"></label></div>'+
   '<div class="two"><label class="fld">Budget minimum (€)<input type="number" id="s_b0" min="0" value="'+state.budget[0]+'"></label><label class="fld">Budget maximum (€)<input type="number" id="s_b1" min="0" value="'+state.budget[1]+'"></label></div></section>'+
+  gptCard()+
+  '<section class="card"><h2>Importer des repas</h2><p>Colle ici la réponse de ChatGPT (format REPAS / CATÉGORIE / INGRÉDIENTS). Les repas existants sont mis à jour, sauf ceux que tu as modifiés ici.</p><textarea id="imp" placeholder="REPAS : …"></textarea><div class="btns"><button class="btn primary" data-act="import">Importer</button></div></section>'+
   aliasCard()+defaultsCard()+
   '<section class="card"><h2>Ordre des rayons</h2><p>Classe les rayons comme ton parcours au Leclerc de Riantec. La liste suit cet ordre.</p>'+
   state.order.map(function(r,i){return '<div class="ord"><span>'+esc(r)+'</span><span class="btns"><button class="btn sm" data-act="rup" data-i="'+i+'" aria-label="Monter '+esc(r)+'"'+(i===0?' disabled':'')+'>▲</button><button class="btn sm" data-act="rdn" data-i="'+i+'" aria-label="Descendre '+esc(r)+'"'+(i===state.order.length-1?' disabled':'')+'>▼</button></span></div>'}).join('')+
   '<button class="btn sm" data-act="rreset">Remettre l\'ordre d\'origine</button></section>'+
-  '<section class="card"><h2>Importer des repas</h2><p>Colle ici la réponse de ChatGPT (format REPAS / CATÉGORIE / INGRÉDIENTS). Les repas existants sont mis à jour, sauf ceux que tu as modifiés ici.</p><textarea id="imp" placeholder="REPAS : …"></textarea><div class="btns"><button class="btn primary" data-act="import">Importer</button></div></section>'+
-  '<section class="card"><h2>Synchronisation</h2><p><b>'+state.meals.length+' repas</b> sur cet appareil.</p><p>Entre le même code sur ton PC et ton téléphone : tes repas, ta sélection et ta liste se mettent à jour sur les deux. Choisis un code long et personnel.</p><label class="fld">Code de synchro<input type="text" id="syncCode" autocapitalize="off" autocomplete="off" spellcheck="false" value="'+esc(sy.code)+'" placeholder="ex. mon-code-long-12345"></label><div class="btns" style="margin-top:10px"><button class="btn primary" data-act="sync-on">'+(sy.code?'Enregistrer le code':'Activer')+'</button>'+(sy.code?'<button class="btn" data-act="sync-now">Synchroniser maintenant</button><button class="btn" data-act="sync-undo">Annuler la dernière synchro</button><button class="btn" data-act="sync-send">Envoyer cet appareil vers l’autre</button><button class="btn" data-act="sync-get">Récupérer depuis l’autre appareil</button><button class="btn" data-act="sync-off">Désactiver</button>':'')+'</div><p id="syMsg" style="margin-top:8px">'+esc(sy.msg)+'</p></section>'+
-  '<section class="card kb"><h2>Raccourcis clavier</h2><p><b>1</b> Repas · <b>2</b> Liste · <b>3</b> Réglages · <b>/</b> Rechercher un repas · <b>Échap</b> Fermer</p></section>'+
+  '<section class="card"><h2>Retrouver mes repas sur un autre appareil</h2><p><b>'+state.meals.length+' repas</b> sur cet appareil.</p><p>Entre le même code sur ton PC et ton téléphone : tes repas, ta sélection et ta liste se mettent à jour sur les deux. Choisis un code long et personnel.</p><label class="fld">Code de synchro<input type="text" id="syncCode" autocapitalize="off" autocomplete="off" spellcheck="false" value="'+esc(sy.code)+'" placeholder="ex. mon-code-long-12345"></label><div class="btns" style="margin-top:10px"><button class="btn primary" data-act="sync-on">'+(sy.code?'Enregistrer le code':'Activer')+'</button>'+(sy.code?'<button class="btn" data-act="sync-now">Synchroniser maintenant</button><button class="btn" data-act="sync-undo">Annuler la dernière synchro</button><button class="btn" data-act="sync-send">Envoyer cet appareil vers l’autre</button><button class="btn" data-act="sync-get">Récupérer depuis l’autre appareil</button><button class="btn" data-act="sync-off">Désactiver</button>':'')+'</div><p id="syMsg" style="margin-top:8px">'+esc(sy.msg)+'</p></section>'+
+  '<section class="card kb"><h2>Raccourcis clavier</h2><p><b>1</b> Repas · <b>2</b> Liste · <b>3</b> Réglages · <b>/</b> Rechercher · <b>↑ ↓</b> (ou j / k) naviguer dans les repas ou la liste · <b>+</b> / <b>−</b> ajouter ou retirer un repas · <b>Entrée</b> ouvrir un repas ou cocher un produit · <b>n</b> nouveau repas · <b>Échap</b> Fermer</p></section>'+
   '<section class="card"><h2>Sauvegarde</h2><p>Tout est enregistré sur cet appareil. Copie la sauvegarde pour la garder ou la passer d\'un appareil à l\'autre.</p><div class="btns"><button class="btn" data-act="backup">Copier la sauvegarde</button><button class="btn" data-act="restore-open">Restaurer</button></div></section>'+
   (state.deleted.length?'<section class="card"><h2>Repas supprimés</h2><p>'+state.deleted.length+' repas supprimé'+(state.deleted.length>1?'s':'')+'. Tu peux les remettre dans l\'appli.</p><div class="btns"><button class="btn" data-act="undelete">Restaurer les repas supprimés</button></div></section>':'')+
   '<section class="card"><h2>Tout effacer</h2><p>Supprime tes repas modifiés, tes prix et tes réglages sur cet appareil.</p><div class="btns"><button class="btn danger" data-act="wipe" id="wipeBtn">Réinitialiser l\'appli</button></div></section>';
@@ -2456,7 +2588,11 @@ function renderSettings(m){
 function openSheet(html,keep){var st=$('sheet').scrollTop;$('sheetIn').innerHTML=html;$('back').classList.add('on');$('sheet').classList.add('on');$('sheet').scrollTop=keep?st:0}
 function closeSheet(){$('back').classList.remove('on');$('sheet').classList.remove('on');sheetCtx=null}
 var sheetCtx=null;
-function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},2400)}
+function toast(t,ms){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},ms||2400)}
+var UNDOABLE={'rm-sheet':'Repas retiré de ta sélection','stock':'Produit retiré de la liste','later':'Gardé pour la prochaine fois','x-del':'Produit retiré','ing-del':'Ingrédient retiré','reset':'Liste remise à zéro','pl-reset':'Tout effacé','del-sheet':'Repas supprimé','undelete':'Repas restaurés','unstock':'Produit remis'};
+var undoSnap=null;
+function toastUndo(msg,snap){undoSnap=snap;var e=$('toast');e.innerHTML='';e.appendChild(document.createTextNode(msg+' '));var b=document.createElement('button');b.className='undo';b.setAttribute('data-act','undo');b.textContent='Annuler';e.appendChild(b);e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on');undoSnap=null},6500)}
+function undoTo(){if(!undoSnap) return;var o=JSON.parse(undoSnap);Object.keys(state).forEach(function(k){delete state[k]});Object.keys(o).forEach(function(k){state[k]=o[k]});undoSnap=null;save();closeSheet();render();if(document.getElementById('shop')&&document.getElementById('shop').classList.contains('on')) renderShop(true);toast('Annulé')}
 
 function fmtQ(q,u){
   var v=Math.round(q*100)/100;
@@ -2497,7 +2633,7 @@ function openMeal(id,keep){
    '<div class="two"><select id="a_r" aria-label="Rayon">'+opt(RAYONS,'Fruits et légumes')+'</select><select id="a_s" aria-label="Type">'+opt(['frais','surgelé','sec','conserve'],'frais')+'</select></div>'+
    '<button class="btn primary" data-act="ing-add" data-id="'+eid+'">Ajouter</button></div>'+
    (s?'<div class="irow" style="align-items:center"><span>Personnes pour ce repas</span><div class="stepper"><button data-act="mpers" data-d="-1" data-id="'+eid+'">−</button><span>'+p+'</span><button data-act="mpers" data-d="1" data-id="'+eid+'">+</button></div></div>':'')+
-   '<div class="btns"><button class="btn primary" data-act="'+(s?'rm':'inc')+'-sheet" data-id="'+eid+'">'+(s?'Retirer de ma sélection':'Ajouter à ma sélection')+'</button>'+((m.ings.length||!m.resto)?'<button class="btn" data-act="edit-meal" data-id="'+eid+'">Modifier le texte</button>':'')+'<button class="btn danger" data-act="del-sheet" data-id="'+eid+'">Supprimer le repas</button><button class="btn" data-act="close">Fermer</button></div>',keep);
+   '<div class="btns"><button class="btn primary" data-act="'+(s?'rm':'inc')+'-sheet" data-id="'+eid+'">'+(s?'Retirer de ma sélection':'Ajouter à ma sélection')+'</button>'+((m.ings.length||!m.resto)?'<button class="btn" data-act="edit-meal" data-id="'+eid+'">Modifier le texte</button>':'')+'<button class="btn" data-act="dup-meal" data-id="'+eid+'">Dupliquer</button><button class="btn danger" data-act="del-sheet" data-id="'+eid+'">Supprimer le repas</button><button class="btn" data-act="close">Fermer</button></div>',keep);
 }
 function openEditor(id){
   var m=id?mealById(id):null;
@@ -2521,7 +2657,7 @@ function openLine(key){
    '<div class="two"><label class="fld">Prix ('+(l.pu)+')<input type="number" step="0.01" min="0" inputmode="decimal" id="l_price" value="'+(l.price!=null?l.price:'')+'" placeholder="0,00 €"></label>'+
    ((l.u==='g'||l.u==='ml')?'<label class="fld">Taille du paquet ('+l.u+')<input type="number" min="0" inputmode="numeric" id="l_pack" value="'+(l.pk||'')+'" placeholder="aucune"></label>':'<div></div>')+'</div>'+
    (l.u==='pièce'?'<div class="two"><label class="fld">Sachet à partir de (pièces)<input type="number" min="0" inputmode="numeric" id="l_bagmin" value="'+(bc0.min||'')+'" placeholder="jamais"></label><label class="fld">Pièces par sachet<input type="number" min="1" inputmode="numeric" id="l_bagsize" value="'+(bc0.size||'')+'" placeholder="toujours 1"></label></div>':'')+'<div class="btns">'+(canFlip?'<button class="btn" data-act="flip" data-key="'+esc(key)+'" data-keep="1">Passer en '+(l.st==='surgelé'?'frais':'surgelé')+'</button>':'')+
-   '<button class="btn" data-act="stock" data-key="'+esc(key)+'">Déjà à la maison</button>'+(l.extra?'<button class="btn danger" data-act="x-del" data-x="'+esc(l.extra)+'">Retirer de la liste</button>':'')+'<button class="btn primary" data-act="close">OK</button></div>');
+   '<button class="btn" data-act="stock" data-key="'+esc(key)+'">Déjà à la maison</button><button class="btn" data-act="later" data-key="'+esc(key)+'">Pour la prochaine fois</button>'+(l.extra?'<button class="btn danger" data-act="x-del" data-x="'+esc(l.extra)+'">Retirer de la liste</button>':'')+'<button class="btn primary" data-act="close">OK</button></div>');
 }
 
 /* ---------- Actions ---------- */
@@ -2599,17 +2735,25 @@ function makePng(){
   }
   (document.fonts&&document.fonts.load?document.fonts.load('bold 42px "Open Sans"').then(go,go):Promise.resolve(go())).then(function(){try{box.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}});
 }
-function copyText(text){
+function copyText(text,lab){lab=lab||'Liste';
   function fallback(){
-    openSheet('<h2>Copier la liste</h2><p style="margin:0;color:var(--muted);font-size:13.5px">Sélectionne tout le texte puis copie-le dans Notes.</p><textarea id="cptxt" readonly>'+esc(text)+'</textarea><div class="btns"><button class="btn primary" data-act="close">Fermer</button></div>');
+    openSheet('<h2>Copier : '+lab+'</h2><p style="margin:0;color:var(--muted);font-size:13.5px">Sélectionne tout le texte puis copie-le dans Notes.</p><textarea id="cptxt" readonly>'+esc(text)+'</textarea><div class="btns"><button class="btn primary" data-act="close">Fermer</button></div>');
     var t=$('cptxt');if(t){t.focus();t.select()}
   }
-  try{ navigator.clipboard.writeText(text).then(function(){toast('Liste copiée')},fallback); }catch(e){fallback()}
+  try{ navigator.clipboard.writeText(text).then(function(){toast(lab+' copié')},fallback); }catch(e){fallback()}
 }
 
 document.addEventListener('click',function(ev){
   var t=ev.target.closest('[data-act]'); if(!t){ if(ev.target.id==='back') closeSheet(); return; }
   var a=t.dataset.act,id=t.dataset.id,key=t.dataset.key;
+  if(UNDOABLE[a]){var usnap=JSON.stringify(state),umsg=UNDOABLE[a];setTimeout(function(){if(JSON.stringify(state)!==usnap) toastUndo(umsg,usnap)},0)}
+  if(a==='undo'){undoTo();return}
+  if(a==='shop-open'){openShop();return}
+  if(a==='shop-close'){closeShop();return}
+  if(a==='shop-zoom'){shopZoom(Number(t.dataset.d));return}
+  if(a==='shop-go'){var gc=document.getElementById('shop-r-'+t.dataset.i);if(gc) gc.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(a==='shop-chk'){if(state.checked[key]) delete state.checked[key]; else state.checked[key]=Date.now();save();renderShop(true);return}
+  if(a==='share'){var tx=listText(buildList());if(navigator.share){navigator.share({title:'Ma liste de courses',text:tx}).catch(function(){})}else copyText(tx,'Liste');return}
   if(a==='tab'){state.tab=t.dataset.t;render();window.scrollTo(0,0);return}
   if(a==='pers'){state.persons=Math.max(1,Math.min(20,state.persons+Number(t.dataset.d)));save();render();return}
   if(a==='flt'){state.flt=t.dataset.f;save();render();return}
@@ -2659,6 +2803,10 @@ document.addEventListener('click',function(ev){
   if(a==='nm-cat'){nmSyncTitle();sheetCtx.draft.cat=t.dataset.c;drawNew();return}
   if(a==='nm-pers'){nmSyncTitle();var dd=sheetCtx.draft,nb=Math.max(1,Math.min(20,dd.base+Number(t.dataset.d)));dd.ings.forEach(function(i){i.q=Math.round(i.q*nb/dd.base*100)/100});dd.base=nb;drawNew();return}
   if(a==='nm-add'){nmAdd();return}
+  if(a==='nm-pick'){nmAdd(t.dataset.v);return}
+  if(a==='nm-st'){nmSyncTitle();var ig=sheetCtx.draft.ings[+t.dataset.i];ig.s=t.dataset.s;var kk=norm(ig.n);state.imem[kk]=state.imem[kk]||{};state.imem[kk].s=ig.s;if(ig.s==='conserve'){ig.r='Conserves'}state.imem[kk].r=ig.r;save();drawNew();return}
+  if(a==='nm-pastetoggle'){nmSyncTitle();var dp=sheetCtx.draft;dp.paste=!dp.paste;drawNew(dp.paste?'nm_paste':null);return}
+  if(a==='nm-pasteadd'){nmSyncTitle();var nn=nmPaste($('nm_paste').value);sheetCtx.draft.paste=false;drawNew();toast(nn?nn+' ingrédient'+(nn>1?'s':'')+' ajouté'+(nn>1?'s':''):'Rien à ajouter.');return}
   if(a==='nm-del'){nmSyncTitle();sheetCtx.draft.ings.splice(Number(t.dataset.i),1);drawNew();return}
   if(a==='nm-save'){
     nmSyncTitle();var sd=sheetCtx.draft;
@@ -2668,6 +2816,9 @@ document.addEventListener('click',function(ev){
     var b0=nm2.id,n0=2;while(mealById(nm2.id)){nm2.id=b0+'-'+n0++}
     state.meals.push(nm2);save();closeSheet();render();toast('Repas ajouté');return;
   }
+  if(a==='dup-meal'){var sm=mealById(id);if(!sm) return;
+    sheetCtx={type:'new',draft:{name:sm.name+' (variante)',cat:sm.cat,base:sm.base||2,recipe:(recipeOf(sm)||[]).map(function(x,i){return (i+1)+'. '+x}).join('\n'),ings:sm.ings.map(function(i){var c=JSON.parse(JSON.stringify(i));c.e=false;return c})}};
+    drawNew();toast('Copie prête : change ce que tu veux puis enregistre');return}
   if(a==='edit-meal'){openEditor(id);return}
   if(a==='save-meal'){
     var parsed=parseMeals($('edtxt').value);
@@ -2686,7 +2837,7 @@ document.addEventListener('click',function(ev){
     state.meals=state.meals.filter(function(m){return m.id!==id});delete state.sel[id];
     if(state.deleted.indexOf(id)<0) state.deleted.push(id);
     save();closeSheet();render();toast('Repas supprimé');});return}
-  if(a==='chk'){if(state.checked[key]) delete state.checked[key]; else state.checked[key]=1;save();render();return}
+  if(a==='chk'){if(state.checked[key]) delete state.checked[key]; else state.checked[key]=Date.now();save();render();return}
   if(a==='flip'){
     var l=buildList().filter(function(x){return x.key===key})[0]; if(!l) return;
     var nn=key.split('|')[0];state.stateOv[nn]=l.st==='surgelé'?'frais':'surgelé';
@@ -2705,9 +2856,14 @@ document.addEventListener('click',function(ev){
     save();render();return;
   }
   if(a==='adj-reset'){delete state.adj[key];save();render();openLine(key);return}
+  if(a==='later'){var ll=buildList().filter(function(x){return x.key===key})[0];if(!ll) return;
+    state.later=state.later||[];state.later.push({k:key,n:ll.name,q:(ll.u==='g'||ll.u==='ml')?Math.round(ll.tot):Math.max(1,Math.ceil(ll.tot-1e-6)),u:ll.u,r:ll.r||'Autre',s:ll.st||'sec'});
+    state.stock[key]=1;save();closeSheet();render();toast('Gardé pour la prochaine liste');return}
+  if(a==='unlater'){var ul=(state.later||[])[+t.dataset.i];if(ul){delete state.stock[ul.k];state.later.splice(+t.dataset.i,1)}save();render();return}
   if(a==='unstock'){delete state.stock[key];save();render();return}
-  if(a==='copy'){copyText(listText(buildList()));return}
-  if(a==='reset'){twoStep(t,'reset','Tout effacer ? Appuie encore',function(){state.sel={};state.checked={};state.stock={};state.adj={};state.extras=[];save();render();toast('Nouvelle liste prête')});return}
+  if(a==='copy'){copyText(listText(buildList()),'Liste');return}
+  if(a==='gpt-copy'){var gw=$('gpt_wish');gptWish=gw?gw.value:gptWish;copyText(gptPrompt(gptWish),'Prompt');return}
+  if(a==='reset'){twoStep(t,'reset','Tout effacer ? Appuie encore',function(){state.sel={};state.checked={};state.stock={};state.adj={};state.extras=[];carryLater();save();render();toast('Nouvelle liste prête')});return}
   if(a==='rup'||a==='rdn'){var i=Number(t.dataset.i),j=a==='rup'?i-1:i+1;if(j>=0&&j<state.order.length){var x=state.order[i];state.order[i]=state.order[j];state.order[j]=x;save();render()}return}
   if(a==='rreset'){state.order=RAYONS.slice();save();render();return}
   if(a==='import'){
@@ -2737,6 +2893,8 @@ document.addEventListener('click',function(ev){
 document.addEventListener('input',function(ev){
   var t=ev.target;
   if(t.id==='q'){state.q=t.value;renderMealList();return}
+  if(t.id==='nm_ing'){nmSugg();return}
+  if(t.id==='gpt_wish'){gptWish=t.value;return}
   if(t.id==='defq'){defQ=t.value;var tmp=document.createElement('div');tmp.innerHTML=defaultsCard();$('deflist').innerHTML=tmp.querySelector('#deflist').innerHTML;return}
 });
 document.addEventListener('change',function(ev){
@@ -2747,7 +2905,7 @@ document.addEventListener('change',function(ev){
     var dr=sheetCtx.draft;
     if(t.dataset.nq!=null){var qv=parseFloat(String(t.value).replace(',','.'));if(qv>=0) dr.ings[+t.dataset.nq].q=qv;return}
     if(t.dataset.nu!=null){dr.ings[+t.dataset.nu].u=t.value;return}
-    if(t.dataset.nr!=null){dr.ings[+t.dataset.nr].r=t.value;return}
+    if(t.dataset.nr!=null){dr.ings[+t.dataset.nr].r=t.value;var kr=norm(dr.ings[+t.dataset.nr].n);state.imem[kr]=state.imem[kr]||{};state.imem[kr].r=t.value;save();return}
   }
   if(t.dataset&&t.dataset.dn!=null){if(renameIng(t.dataset.dn,t.value)){save();render();toast('Nom changé dans tous les repas')}return}
   if(t.dataset&&(t.dataset.dq!=null||t.dataset.du!=null)){
@@ -2801,17 +2959,60 @@ document.addEventListener('change',function(ev){
     }
   }
 });
+['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()})});
+document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1&&e.cancelable) e.preventDefault()},{passive:false});
 document.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&e.target&&e.target.id==='nm_ing'){e.preventDefault();nmAdd();return}
   if(e.key==='Enter'&&e.target&&e.target.id==='a_name'){e.preventDefault();var ab=document.querySelector('[data-act=ing-add]');if(ab) ab.click();return}
   if(e.key==='Enter'&&e.target&&e.target.id==='x_name'){e.preventDefault();var xb=document.querySelector('[data-act=x-add]');if(xb) xb.click();return}
   if(e.key==='Escape'){closeSheet();return}
   var tg=e.target&&e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg||'')||e.ctrlKey||e.metaKey||e.altKey||$('sheet').classList.contains('on')) return;
+  var ae=document.activeElement,ael=ae&&ae.closest&&ae.closest('.mc,.ln');
+  if(e.key==='n'&&state.tab==='meals'){e.preventDefault();openNewMeal();return}
+  if(state.tab==='meals'||state.tab==='list'){
+    var sel2=state.tab==='meals'?'.mc':'.ln .cb',els=[].slice.call(document.querySelectorAll(sel2)),ix=els.indexOf(state.tab==='meals'?ael:ae);
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='j'||e.key==='k'){
+      e.preventDefault();var nx=(e.key==='ArrowDown'||e.key==='j')?ix+1:ix-1;if(ix<0) nx=0;
+      if(els[nx]){els[nx].focus();els[nx].scrollIntoView({block:'center'})}return}
+    if(state.tab==='meals'&&ael&&ael.classList.contains('mc')){
+      var mid=ael.dataset.id;
+      var act=function(a2){var b=ael.querySelector('[data-act="'+a2+'"]');if(b){b.click();setTimeout(function(){var n2=document.querySelector('.mc[data-id="'+mid+'"]');if(n2) n2.focus()},30)}};
+      if(e.key==='+'||e.key==='='){e.preventDefault();act('inc');return}
+      if(e.key==='-'){e.preventDefault();act('dec');return}
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();ael.click();return}
+    }
+    if(state.tab==='list'&&ae&&ae.classList.contains('cb')&&(e.key==='Enter'||e.key===' ')){
+      e.preventDefault();var i0=ix;ae.click();setTimeout(function(){var e2=[].slice.call(document.querySelectorAll('.ln .cb'));var tgt=e2[Math.min(i0,e2.length-1)];if(tgt) tgt.focus()},30);return}
+  }
   var tabs={'1':'meals','2':'list','3':'set'};
   if(tabs[e.key]){state.tab=tabs[e.key];render();window.scrollTo(0,0)}
   else if(e.key==='/'){e.preventDefault();if(state.tab!=='meals'){state.tab='meals';render()}var q=$('q');if(q) q.focus()}
 });
 
+
+/* ---------- Mode magasin ---------- */
+var shopZ=1;try{var zz=parseFloat(localStorage.getItem('courses.shopz'));if(zz>=.7&&zz<=1.8) shopZ=zz}catch(e){}
+function shopEl(){var e=document.getElementById('shop');if(!e){e=document.createElement('div');e.id='shop';e.className='shop';e.setAttribute('role','dialog');e.setAttribute('aria-label','Mode magasin');document.body.appendChild(e)}return e}
+function openShop(){var e=shopEl();e.classList.add('on');document.body.classList.add('noscroll');renderShop(false);e.scrollTop=0}
+function closeShop(){var e=shopEl();e.classList.remove('on');document.body.classList.remove('noscroll');render()}
+function shopZoom(d){shopZ=Math.max(.7,Math.min(1.8,Math.round((shopZ+d*.1)*10)/10));try{localStorage.setItem('courses.shopz',String(shopZ))}catch(e){}var e=shopEl();e.style.setProperty('--z',shopZ);var l=e.querySelector('.zlab');if(l) l.textContent=Math.round(shopZ*100)+' %'}
+function renderShop(keep){
+  var e=shopEl(),st=e.scrollTop,arr=buildList(),gs=groups(arr),cards=[],seen={};
+  gs.forEach(function(g){g.rayons.forEach(function(r){var nm=r.rayon||g.title;seen[nm]=(seen[nm]||0)+1;cards.push({g:g,nm:nm,items:r.items})})});
+  var active=arr.filter(function(l){return !state.stock[l.key]}),done=active.filter(function(l){return state.checked[l.key]}).length;
+  var chips=cards.map(function(c,i){return '<button class="sc" data-act="shop-go" data-i="'+i+'">'+esc(c.nm.replace('Charcuterie traiteur','Charcuterie').replace('Fruits et légumes','Fruits & légumes'))+' <i>'+c.items.length+'</i></button>'}).join('');
+  var body=cards.map(function(c,i){
+    var tag=(seen[c.nm]>1&&c.g.temp===1)?' <em>frais</em>':(seen[c.nm]>1&&c.g.temp===0?' <em>sec</em>':'');
+    return '<section class="scard" id="shop-r-'+i+'"><h3>'+esc(c.nm)+tag+'<span>'+c.items.length+'</span></h3>'+c.items.map(function(l){
+      var d=!!state.checked[l.key],q=l.text.slice(l.name.length).trim();
+      return '<button class="srow'+(d?' done':'')+'" data-act="shop-chk" data-key="'+esc(l.key)+'" aria-pressed="'+d+'"><span class="sck"></span><span class="snm">'+esc(l.name)+'</span>'+(q?'<span class="sq">'+esc(q)+'</span>':'')+'</button>'}).join('')+'</section>';
+  }).join('');
+  e.style.setProperty('--z',shopZ);
+  e.innerHTML='<div class="shead"><div class="srow1"><b>Courses</b><span class="zoomc"><button data-act="shop-zoom" data-d="-1" aria-label="Réduire la taille du texte">A−</button><span class="zlab">'+Math.round(shopZ*100)+' %</span><button data-act="shop-zoom" data-d="1" aria-label="Agrandir le texte">A+</button></span><button class="sx" data-act="shop-close" aria-label="Fermer le mode magasin">Fermer</button></div><div class="chipsr">'+chips+'</div></div>'+
+   (cards.length?body:'<div class="empty"><h2>Rien à acheter</h2><p>Choisis des repas pour remplir ta liste.</p></div>')+
+   '<div class="sbar"><div><b>'+done+' sur '+active.length+' dans le caddie</b><div class="pb"><i style="width:'+(active.length?Math.round(done/active.length*100):0)+'%"></i></div></div></div>';
+  e.scrollTop=keep?st:0;
+}
 
 /* Appui long sur une ligne de la liste : voir à quels repas elle appartient */
 (function(){
